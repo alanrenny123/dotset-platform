@@ -1,0 +1,500 @@
+{
+  "_meta": {
+    "source": "https://github.com/StartwithDot/DATA_ENGINEERING_SPRINT-1",
+    "source_files": ["docs/05-task-list.md", "docs/04-week-map.md"],
+    "default_branch": "main",
+    "extracted_at": "2026-12-04",
+    "cohort_slug": "de-sprint-1",
+    "cohort_name": "Data Engineering Sprint 1",
+    "weeks": 15,
+    "groups": 44,
+    "tasks": 118,
+    "task_id_letters": {
+      "G": "Getting started",
+      "B": "Business and Delivery",
+      "S": "SQL and Data Modeling",
+      "P": "Python",
+      "D": "Data Platform",
+      "A": "Architecture diagrams"
+    },
+    "notes": [
+      "Verbatim extraction. Do not hand-edit tasks; re-extract from the repository instead.",
+      "docs/04-week-map.md states: if a week file and the map disagree, the week file wins.",
+      "Student folders in the repo are students/DE1 (no zero padding), not students/DE01."
+    ]
+  },
+  "weeks": [
+    {
+      "week_number": 1,
+      "title": "Set up your tools and understand the ask",
+      "groups": [
+        {
+          "name": "Set up your tools",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "G0.1", "name": "First commit and pull request", "description": "You make your first commit and your first pull request (PR)"},
+            {"task_id": "G0.2", "name": "Snowflake first login and first query", "description": "You sign in to Snowflake for the first time, set up MFA, open a Workspace, and run a small check query"},
+            {"task_id": "G0.3", "name": "Connect VS Code to Snowflake and run a .sql file", "description": "You install the official Snowflake extension in VS Code, sign in, and run a .sql file from VS Code"},
+            {"task_id": "G0.4", "name": "Create your project folder on your computer", "description": "You create a practice team project folder on your computer"}
+          ]
+        },
+        {
+          "name": "Discovery Brief",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "B1.1", "name": "Write the discovery brief", "description": "You write a one-page discovery brief in your own words"},
+            {"task_id": "B1.2", "name": "List the open questions", "description": "You add exactly five questions to the same discovery brief"},
+            {"task_id": "A1.1", "name": "Draw the whole system on one page", "description": "You draw the whole system as one Mermaid diagram"}
+          ]
+        },
+        {
+          "name": "Source Summaries and the Client Ask",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "B2.1", "name": "Summarise the four sources", "description": "You visit the four data source websites, then write a short summary of each one"},
+            {"task_id": "B2.2", "name": "Write the onboarding paragraph", "description": "You write one paragraph, 6 to 10 sentences, that a new teammate could read on their first day"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 2,
+      "title": "First tables and first Python",
+      "groups": [
+        {
+          "name": "Databases and Tables",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S1.1", "name": "Create the database and schemas", "description": "You set up your isolated database with three schemas: BRONZE, SILVER and GOLD"},
+            {"task_id": "S1.2", "name": "Create the raw MCA table", "description": "You create one table in BRONZE that matches your MCA CSV file, with one text column per CSV field"},
+            {"task_id": "S1.3", "name": "List the non-empty columns", "description": "You list, in your notes file, the columns a real company record cannot do without, and you say why for each one"}
+          ]
+        },
+        {
+          "name": "Python From Zero",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P0.1", "name": "Hello Python, variables and strings", "description": "You write your first Python script"},
+            {"task_id": "P0.2", "name": "Lists and dictionaries", "description": "You write a script that holds a list of five Indian state names, a dictionary for one company with cin, name and state, and a small number variable"},
+            {"task_id": "P0.3", "name": "Decisions and loops", "description": "You write a script that loops over your list of states, prints only the states that start with the letter K, and counts them"},
+            {"task_id": "P0.4", "name": "Functions and imports", "description": "You write a function count_long_names(names, min_length) that counts how many names are long enough, and a main block that calls it"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 3,
+      "title": "Python reads files; trust the data",
+      "groups": [
+        {
+          "name": "Python Basics: Files and Functions",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P1.1", "name": "Count rows in a CSV", "description": "You write a small Python script that opens a CSV file and counts its data rows"},
+            {"task_id": "P1.2", "name": "Check the headers", "description": "You write a Python function that returns the column names of a CSV file, then compare the headers of two files"},
+            {"task_id": "P1.3", "name": "Filter rows by state", "description": "You write a script that reads one CSV, keeps only the rows for one state, and writes a new CSV"}
+          ]
+        },
+        {
+          "name": "Data Integrity: Constraints",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S2.1", "name": "Find empty CINs", "description": "You write and run a query that counts rows with an empty or NULL CIN"},
+            {"task_id": "S2.2", "name": "Find duplicate CINs", "description": "You write a GROUP BY query that finds CINs that appear more than once"},
+            {"task_id": "S2.3", "name": "Enforce one company, one CIN", "description": "You write a short note that says how the team will enforce the rule one company, one CIN"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 4,
+      "title": "Queries, joins, and checking data with Python",
+      "groups": [
+        {
+          "name": "Queries, Grouping and Joins",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S3.1", "name": "Count companies by status", "description": "You write a GROUP BY query that counts companies by status"},
+            {"task_id": "S3.2", "name": "Count active companies by state", "description": "You write a query that counts active companies by state and returns the top five"},
+            {"task_id": "S3.3", "name": "Join IBBI to the registry", "description": "You write a LEFT JOIN that counts matched and unmatched rows between RAW_IBBI_SAMPLE and one RoC table"},
+            {"task_id": "S3.4", "name": "Explain the unmatched CINs", "description": "You list unmatched IBBI CINs and write a two-sentence explanation of why they do not match"},
+            {"task_id": "S3.5", "name": "Compare two monthly snapshots", "description": "You write a join between two snapshots: a current RoC table and RAW_MCA_PREV, joined on CIN, to find rows whose status changed"}
+          ]
+        },
+        {
+          "name": "Type Hints and Data Validation",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P2.1", "name": "Add type hints", "description": "You add type hints to the three Python scripts from week 3"},
+            {"task_id": "P2.2", "name": "Write a validator by hand", "description": "You write a Python function that checks one insolvency record and returns a list of error messages"},
+            {"task_id": "P2.3", "name": "Rewrite the validator with pydantic", "description": "You rewrite the validator as a pydantic model and compare it with your hand-written version"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 5,
+      "title": "Missing values, messy strings",
+      "groups": [
+        {
+          "name": "Missing Values and Set Operations",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S4.1", "name": "Show missing capital", "description": "Find the rows where paid-up capital is empty, count them, and display them with the label Not reported"},
+            {"task_id": "S4.2", "name": "UNION ALL vs UNION", "description": "Run the same combine of your three RoC tables twice, once with UNION ALL and once with UNION, and compare the row counts"},
+            {"task_id": "S4.3", "name": "Compare two snapshots", "description": "Compare RAW_MCA_PREV with the current RoC table to find CINs only in the practice previous copy, CINs only in the current table, and CINs in both"},
+            {"task_id": "S4.4", "name": "Defend the missing-stays-missing rule", "description": "Write a short paragraph in plain English that explains why an empty value stays empty"}
+          ]
+        },
+        {
+          "name": "SQL Functions: String, Date, Math",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S5.1", "name": "Check CIN length", "description": "List the CINs whose length is not 21 characters, and count them"},
+            {"task_id": "S5.2", "name": "Clean the state column", "description": "Uppercase and trim the state column, then map the spellings you actually see to one standard name with a CASE expression"},
+            {"task_id": "S5.3", "name": "Parse registration dates", "description": "Look at the date strings, then parse them with TRY_TO_DATE so a bad row returns NULL instead of failing the query"},
+            {"task_id": "S5.4", "name": "Compute recovery rates", "description": "Convert the two IBBI amount columns from text to numbers and compute a recovery percentage for each case"},
+            {"task_id": "S5.5", "name": "Compute company age", "description": "Write two age columns, one with plain DATEDIFF(year, ...) and one corrected to completed years, then compare them"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 6,
+      "title": "First load, and the design begins",
+      "groups": [
+        {
+          "name": "First Snowflake Load",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "P3.1", "name": "Create the stage and file format", "description": "You create a named internal stage and a named CSV file format in your own Snowflake schema"},
+            {"task_id": "P3.2", "name": "Load the first file", "description": "You upload one RoC CSV to the stage and run COPY INTO to load it into a raw table"},
+            {"task_id": "P3.3", "name": "Load the remaining files", "description": "You load every remaining RoC file with the same proven pattern"}
+          ]
+        },
+        {
+          "name": "Design Record, ERD and Architecture",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "B3.1", "name": "Draw the star schema ERD", "description": "You draw the gold layer star schema as an ERD in a Markdown file with a Mermaid diagram"},
+            {"task_id": "B3.2", "name": "Write the grain statements", "description": "You add a Grain section to your ERD file"},
+            {"task_id": "B3.3", "name": "Write the modelling decision record", "description": "You write a short decision record for the gold layer design"}
+          ]
+        },
+        {
+          "name": "Pipeline Flow Diagram",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "A2.1", "name": "Draw the pipeline flow", "description": "You draw the pipeline flow in a Markdown file with a Mermaid flowchart"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 7,
+      "title": "Readable SQL and the agreed model",
+      "groups": [
+        {
+          "name": "Views and CTEs",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S6.1", "name": "Rewrite the join as CTEs", "description": "Rewrite your S3.3 insolvency join as two CTEs"},
+            {"task_id": "S6.2", "name": "Create the current-company view", "description": "Create a Snowflake view v_company_current that returns one current row per company"},
+            {"task_id": "S6.3", "name": "Find above-average strike-off states", "description": "Find states whose strike-off rate this month is above the overall sample average"}
+          ]
+        },
+        {
+          "name": "Star Schema Design",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "S7.1", "name": "Write the gold grain statements", "description": "Write one grain sentence for each gold table: dim_company, fct_cirp_event, dim_state, and dim_date"},
+            {"task_id": "S7.2", "name": "Mark dim_company columns as SCD 1 or 2", "description": "List every planned column in dim_company and mark it Type 1, Type 2, or Key / version metadata"},
+            {"task_id": "S7.3", "name": "Draw the final star schema", "description": "Draw the final star schema for the gold layer in a Mermaid code block"}
+          ]
+        },
+        {
+          "name": "Retry Logic and Context Managers",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P4.1", "name": "Write a retry decorator", "description": "Write a retry decorator with a waiting gap that doubles"},
+            {"task_id": "P4.2", "name": "Download the RBI file", "description": "Open the RBI data site, then save the RBI policy rate file by hand if needed"},
+            {"task_id": "P4.3", "name": "Close files safely", "description": "Rewrite file handling in your earlier Python scripts to use with open(...) as f:"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 8,
+      "title": "Big files and cleaner tooling",
+      "groups": [
+        {
+          "name": "Normalization",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S8.1", "name": "Explain the layer choices", "description": "You write a short Markdown notes file with three paragraphs"},
+            {"task_id": "S8.2", "name": "Pivot company counts by state", "description": "You write one SQL query that shows one row per state, with a column for each company status"}
+          ]
+        },
+        {
+          "name": "Generators and Large Files",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P5.1", "name": "Write a row generator", "description": "You write a Python function that gives you one row at a time from a big CSV file, and you count rows and empty capital values in one pass"},
+            {"task_id": "P5.2", "name": "Build the state frequency map", "description": "You count how many times each state spelling appears in the MCA file, and you print the top twenty spellings"},
+            {"task_id": "P5.3", "name": "Explain the memory win", "description": "You add three sentences to your notes file that explain how the generator and your week 3 script use memory differently as a CSV file grows"}
+          ]
+        },
+        {
+          "name": "Logging and Command Line Tools",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P6.1", "name": "Replace prints with logging", "description": "You add logging setup to your week 7 RBI script and to your week 8 Python scripts, and you replace every print() with a log line that has a timestamp and a level"},
+            {"task_id": "P6.2", "name": "Make the RBI download a CLI tool", "description": "You wrap your week 7 RBI download in a small command line tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 9,
+      "title": "Extractors and the design sign-off",
+      "groups": [
+        {
+          "name": "Object Oriented Extractors",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P7.1", "name": "Write the IBBI PDF extractor", "description": "You will write a Python script that opens the IBBI insolvency PDF, extracts the table rows, validates them, and saves a clean CSV"},
+            {"task_id": "P7.2", "name": "Write the CDM portal extractor", "description": "You will write a Python script that reads the MCA CDM state statistics table from the web page and saves the numbers as a clean CSV"},
+            {"task_id": "P7.3", "name": "Refactor behind one base class", "description": "You will move your three extractors (RBI, IBBI, CDM) behind one base class, so each source has the same three steps: pull, validate, save"}
+          ]
+        },
+        {
+          "name": "Design Review from the Python Side",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "P8.1", "name": "Write the pipeline risk paragraph", "description": "You will write one short paragraph that names a real risk your Python extractors create for the pipeline design, and say what the design must change"}
+          ]
+        },
+        {
+          "name": "Design Review Update",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "A3.1", "name": "Update the pipeline flow diagram", "description": "You will copy your week 8 pipeline flow diagram into this week and update it with what the real extractors showed you, then write one line per change in a notes file"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 10,
+      "title": "Window functions and tests",
+      "groups": [
+        {
+          "name": "Window Functions",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "S9.1", "name": "RANK vs DENSE_RANK", "description": "You rank states by their count of active companies"},
+            {"task_id": "S9.2", "name": "Month over month change", "description": "You compute month over month change in new company registrations"},
+            {"task_id": "S9.3", "name": "Capital deciles", "description": "You split companies inside one state into ten groups by paid up capital"},
+            {"task_id": "S9.4", "name": "Latest row per company", "description": "You practise keeping only the latest row for each CIN"}
+          ]
+        },
+        {
+          "name": "Testing with pytest",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P9.1", "name": "Test the validator", "description": "You write pytest tests for the MCA validator"},
+            {"task_id": "P9.2", "name": "Test the PDF parser offline", "description": "You test the IBBI PDF parser with a saved text sample, not with a live PDF download"},
+            {"task_id": "P9.3", "name": "Run the tests in CI", "description": "You find out which CI workflow runs student tests, and you record proof that your tests ran in CI"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 11,
+      "title": "History that survives",
+      "groups": [
+        {
+          "name": "Slowly Changing Dimensions (SCD2)",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "S10.1", "name": "Detect the changes", "description": "You write a SQL query in VS Code that finds what changed between this month's table and last month's practice table, matched on CIN"},
+            {"task_id": "S10.2", "name": "Apply the changes with MERGE", "description": "You write a MERGE statement in VS Code and run it in Snowflake on a test copy of dim_company"},
+            {"task_id": "S10.3", "name": "Answer a point in time question", "description": "You write one SQL query in VS Code and run it in Snowflake"}
+          ]
+        },
+        {
+          "name": "Parallel Downloads",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P10.1", "name": "Download in parallel", "description": "You write a Python script in VS Code that downloads files in a sequential loop, then in parallel with ThreadPoolExecutor"},
+            {"task_id": "P10.2", "name": "Explain why threads help", "description": "You work in VS Code only"}
+          ]
+        },
+        {
+          "name": "Python and Snowflake Together",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "P11.1", "name": "Connect Python to Snowflake", "description": "You work in VS Code to write a Python script and a .env file"},
+            {"task_id": "P11.2", "name": "Write the load verifier", "description": "You write a Python script in VS Code that compares a file row count with a table row count"}
+          ]
+        },
+        {
+          "name": "Technical Brief",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "D1.1", "name": "Write the technical brief", "description": "You work in VS Code only"},
+            {"task_id": "D1.2", "name": "Draw the platform architecture", "description": "You work in VS Code only"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 12,
+      "title": "The shared platform begins",
+      "groups": [
+        {
+          "name": "Stages and File Formats",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D2.1", "name": "Create the stages", "description": "You will create one Snowflake stage for each of the four sources"},
+            {"task_id": "D2.2", "name": "Define the file formats", "description": "You will create named Snowflake file formats for the sources"},
+            {"task_id": "D2.3", "name": "When is a Task the right tool?", "description": "You will write a short answer in your notes file"}
+          ]
+        },
+        {
+          "name": "Bronze Loads",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D3.1", "name": "Load all MCA files", "description": "You will load all MCA RoC files into bronze tables"},
+            {"task_id": "D3.2", "name": "Load the enrichment sources", "description": "You will load IBBI, CDM and RBI files into bronze tables"},
+            {"task_id": "D3.3", "name": "Reconcile every table", "description": "You will compare the row count in each bronze table with the data row count in its source file"}
+          ]
+        },
+        {
+          "name": "Teach-Back: the Load Path",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "D4.1", "name": "Teach the load path", "description": "You will teach the manual load path to a teammate and watch your teammate do it on a different RoC file"}
+          ]
+        },
+        {
+          "name": "dbt Staging Models",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D5.1", "name": "Initialize the dbt project", "description": "You will create the dbt project layout and declare the bronze tables as sources"},
+            {"task_id": "D5.2", "name": "Write the MCA staging model", "description": "You will write the MCA staging model and its tests"},
+            {"task_id": "D5.3", "name": "Write the remaining staging models", "description": "You will write the IBBI, CDM and RBI staging models and add tests"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 13,
+      "title": "Gold layer and the monthly refresh",
+      "groups": [
+        {
+          "name": "Layer Contracts",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D6.1", "name": "Write the layer contract", "description": "You write a short contract for the bronze, silver and gold layers"},
+            {"task_id": "D6.2", "name": "Map every source column", "description": "You make one map from each source column to its final gold home, or to a clear reason for dropping it"}
+          ]
+        },
+        {
+          "name": "Gold Layer with dbt",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D7.1", "name": "Build dim_date", "description": "You build a date dimension model called dim_date"},
+            {"task_id": "D7.2", "name": "Build SCD2 dim_company", "description": "You build an SCD2 company dimension"},
+            {"task_id": "D7.3", "name": "Build the fact table and dim_state", "description": "You build the fact table for CIRP events and a dim_state table"}
+          ]
+        },
+        {
+          "name": "The Monthly Refresh",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "P12.1", "name": "Write the snapshot preparation script", "description": "You write a script that prepares the monthly snapshot"},
+            {"task_id": "P12.2", "name": "Run the full refresh", "description": "You run the full monthly refresh end to end"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 14,
+      "title": "Orchestrate, break, fix",
+      "groups": [
+        {
+          "name": "Quality Gates with Great Expectations",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D8.1", "name": "Write the raw expectations", "description": "Write an expectation suite for one raw MCA table and run it"},
+            {"task_id": "D8.2", "name": "Write the gold gate", "description": "Write three checks against your gold tables and run them as a gate"},
+            {"task_id": "D8.3", "name": "GE versus dbt", "description": "Write a short answer that compares Great Expectations and dbt tests"}
+          ]
+        },
+        {
+          "name": "Airflow Orchestration",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "D9.1", "name": "Write the monthly refresh DAG", "description": "Write an Airflow DAG for the monthly refresh and look at its graph"},
+            {"task_id": "D9.2", "name": "Make the gate stop the pipeline", "description": "Change the DAG so a failed quality check stops the pipeline"}
+          ]
+        },
+        {
+          "name": "Peer Review",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "B4.1", "name": "Review two pull requests", "description": "Review two pull requests from teammates and log the links and comments"},
+            {"task_id": "B4.2", "name": "Fix one piece of feedback", "description": "Apply one review comment to your own work and reply to the reviewer"}
+          ]
+        },
+        {
+          "name": "Break, Fix and Postmortem",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "B5.1", "name": "Find the injected failure", "description": "Find the failure the program leads put into the project data or pipeline, and write the evidence trail"},
+            {"task_id": "B5.2", "name": "Write the postmortem", "description": "Write a one-page blameless postmortem for the failure you traced in Task 8"}
+          ]
+        }
+      ]
+    },
+    {
+      "week_number": 15,
+      "title": "Present and hand over",
+      "groups": [
+        {
+          "name": "Dashboard",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "B6.1", "name": "Build the dashboard", "description": "Build the Metabase dashboard with four views"},
+            {"task_id": "B6.2", "name": "Write the plain language labels", "description": "Write plain language labels and short explanations for the four dashboard views"}
+          ]
+        },
+        {
+          "name": "Stakeholder Delivery",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "B7.1", "name": "Write the presentation script", "description": "Write a five minute client presentation script"},
+            {"task_id": "B7.2", "name": "Rehearse and log the hard questions", "description": "Ask a peer to play the client"}
+          ]
+        },
+        {
+          "name": "Final Architecture for Handover",
+          "is_milestone": false,
+          "tasks": [
+            {"task_id": "A4.1", "name": "Draw the final architecture", "description": "Draw the final architecture and final star schema for handover"}
+          ]
+        },
+        {
+          "name": "Project Handover",
+          "is_milestone": true,
+          "tasks": [
+            {"task_id": "B8.1", "name": "Write the runbook", "description": "Write the runbook"},
+            {"task_id": "B8.2", "name": "Write the final README", "description": "Write the final README for the repo"},
+            {"task_id": "D10.1", "name": "Run the clean handover test", "description": "Run the clean handover test"},
+            {"task_id": "D10.2", "name": "Archive the project", "description": "Archive the project on GitHub"}
+          ]
+        }
+      ]
+    }
+  ]
+}

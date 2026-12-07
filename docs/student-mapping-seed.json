@@ -1,0 +1,57 @@
+{
+  "_meta": {
+    "purpose": "Seed data for Step 2 (student registry + GitHub mapping). NOT authoritative — every mapping must be confirmable in the admin dashboard.",
+    "roster_source": "User-provided cohort roll list (19 students, Data Engineering Sprint 1)",
+    "github_evidence_source": "Public GitHub REST API research on StartwithDot/DATA_ENGINEERING_SPRINT-1, 2026-12-04",
+    "confidence_levels": {
+      "confirmed": "Explicit DE id found in PR title/body/branch of that account",
+      "likely": "Strong name or hint match, needs one-click admin confirmation",
+      "unknown": "No public evidence — leave github_username null; account will surface as unknown_contributor if it opens a PR"
+    },
+    "notes": [
+      "Roll numbers are DE1..DE18 and DE20. There is NO DE19 in this cohort.",
+      "Repo contains folders DE1..DE30 — DE19 and DE21..DE30 are empty placeholders with no enrolled student.",
+      "Repo folder naming is DE1, not DE01 (spec examples used DE01 — repo wins).",
+      "12 of 19 students have opened at least one PR. 7 have opened none yet.",
+      "StartwithDot (org account) opened 1 PR (repo restructure) — EXCLUDE from all student scoring."
+    ]
+  },
+  "students": [
+    {"roll_no": "DE1",  "full_name": "Nidhin",           "github_username": "Nidhin506",     "confidence": "confirmed", "evidence": "branch DE1_week_1, name match"},
+    {"roll_no": "DE2",  "full_name": "Nived",            "github_username": "niveddr",       "confidence": "likely",    "evidence": "name match (nived), 8 PRs"},
+    {"roll_no": "DE3",  "full_name": "Alan",             "github_username": "alanrenny123",  "confidence": "confirmed", "evidence": "PR titles 'DE03 task 1', 'DE03 task 2'"},
+    {"roll_no": "DE4",  "full_name": "Vaisakh",          "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE5",  "full_name": "Bilin",            "github_username": "BILIN7",        "confidence": "confirmed", "evidence": "PR title 'Discovery Brief & Week 1 Tasks - DE5'"},
+    {"roll_no": "DE6",  "full_name": "trash",            "github_username": "jabir-n",       "confidence": "confirmed", "evidence": "branch 'task1-DE6'"},
+    {"roll_no": "DE7",  "full_name": "vishnu",           "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE8",  "full_name": "Blesson",          "github_username": "BlessonPeter",  "confidence": "likely",    "evidence": "name match (Blesson), 13 PRs, all merged"},
+    {"roll_no": "DE9",  "full_name": "alan ts",          "github_username": null,            "confidence": "unknown",   "evidence": "note: distinct from DE3 Alan / alanrenny123"},
+    {"roll_no": "DE10", "full_name": "Lohith V",         "github_username": "lohith-v-06",   "confidence": "likely",    "evidence": "name match (lohith-v), 6 PRs"},
+    {"roll_no": "DE11", "full_name": "Shafi",            "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE12", "full_name": "Fadil",            "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE13", "full_name": "shobin",           "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE14", "full_name": "Ajay",             "github_username": "Ajay05978",     "confidence": "confirmed", "evidence": "PR title 'g0.1 DE14 setup check fixed'"},
+    {"roll_no": "DE15", "full_name": "leo",              "github_username": "leojoyjr",      "confidence": "likely",    "evidence": "name match (leo), 10 PRs"},
+    {"roll_no": "DE16", "full_name": "Muhammed shahid",  "github_username": "shahideey",     "confidence": "likely",    "evidence": "root 'shahid' match, 12 PRs — OR could be DE11 Shafi; confirm in admin"},
+    {"roll_no": "DE17", "full_name": "aboobacker",       "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE18", "full_name": "Akhil",            "github_username": null,            "confidence": "unknown",   "evidence": null},
+    {"roll_no": "DE20", "full_name": "HUNTER WOLF",      "github_username": "Aslam-cloud-web","confidence": "likely",   "evidence": "PR title 'DE 20 :Add Snowflake login...' — confirm in admin"}
+  ],
+  "unmapped_github_accounts": [
+    {"github_username": "nagatoai", "prs": 11, "merged": 10, "note": "No DE id found anywhere in titles, bodies or branches. Resolve via admin review queue."}
+  ],
+  "excluded_accounts": [
+    {"github_username": "StartwithDot", "reason": "Organization/admin account — repo restructure PR #? must never score as a student"}
+  ],
+  "observed_pr_statistics": {
+    "total_prs": 131,
+    "merged": 116,
+    "closed_not_merged": 15,
+    "open": 0,
+    "distinct_authors": 13,
+    "student_authors": 12,
+    "titles_containing_task_id": 86,
+    "titles_requiring_commit_or_queue": 45,
+    "as_of": "2026-11-30 (last push)"
+  }
+}
