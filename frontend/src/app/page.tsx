@@ -88,7 +88,7 @@ async function LiveStats() {
   return (
     <section className="mx-auto -mt-4 max-w-[1200px] px-4 sm:px-6">
       <Reveal>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
           {stats.map((s, i) => (
             <div
               key={s.label}
@@ -135,7 +135,7 @@ async function LiveStats() {
 function StatsFallback() {
   return (
     <section className="mx-auto -mt-4 max-w-[1200px] px-4 sm:px-6">
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="skeleton h-28" />
         ))}
@@ -203,7 +203,7 @@ function SectionHead({
       <p className={`eyebrow text-center ${tone === "sky" ? "text-sky-400" : "text-indigo-400"}`}>
         {eyebrow}
       </p>
-      <h2 className="mt-3 text-center font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-6xl">
+      <h2 className="mt-3 text-center font-display text-3xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl lg:text-6xl">
         {title}
       </h2>
       {intro && (
@@ -287,10 +287,10 @@ function HowItWorks() {
           <Reveal key={step.n} delay={i * 0.1}>
             <div className="relative h-full">
               <div
-                className={`sticker-card sticker-lift relative flex h-full min-h-[280px] flex-col overflow-hidden bg-card ${step.tilt}`}
+                className={`sticker-card sticker-lift relative flex h-full min-h-[240px] flex-col overflow-hidden bg-card sm:min-h-[280px] ${step.tilt}`}
               >
                 <div aria-hidden className={`h-2 w-full shrink-0 ${step.accent}`} />
-                <div className="flex flex-1 flex-col p-8 sm:p-9">
+                <div className="flex flex-1 flex-col p-5 sm:p-9">
                   <span
                     className="inline-flex h-11 w-11 animate-bob items-center justify-center rounded-xl border-[3px] border-ink bg-butter font-mono text-sm font-bold text-ink shadow-[3px_3px_0_#1a1714]"
                     style={{ animationDelay: `${i * 0.5}s` }}
@@ -361,12 +361,12 @@ async function Podium() {
                 key={row.roll_no}
                 delay={index * 0.12}
                 className={
-                  isChampion ? "md:order-2" : row.rank === 2 ? "md:order-1" : "md:order-3"
+                  isChampion ? "order-first md:order-2" : row.rank === 2 ? "md:order-1" : "md:order-3"
                 }
               >
                   <Link
                     href={`/students/${row.roll_no}`}
-                    className={`sticker-card sticker-lift group relative flex flex-col p-7 md:min-h-[300px] ${
+                    className={`sticker-card sticker-lift group relative flex flex-col p-5 sm:p-7 md:min-h-[300px] ${
                       isChampion
                         ? "bg-butter md:-translate-y-3"
                         : row.rank === 2
@@ -547,7 +547,7 @@ function Capabilities() {
                 }`}
               >
                 <CapabilityVignette kind={c.vignette} tint={c.tint} />
-                <div className="p-6">
+                <div className="p-5 sm:p-6">
                   <h3 className="font-display text-lg font-bold">{c.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink-soft">{c.body}</p>
                 </div>
@@ -566,8 +566,8 @@ function Cta() {
   return (
     <section className="mx-auto max-w-[1200px] px-4 py-16 sm:px-6 sm:py-24">
       <Reveal>
-        <div className="relative overflow-hidden rounded-[32px] border-[3px] border-ink bg-butter px-8 py-14 text-center shadow-hard-lg sm:px-14">
-          <h2 className="relative font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+        <div className="relative overflow-hidden rounded-[24px] border-[3px] border-ink bg-butter px-5 py-10 text-center shadow-hard-lg sm:rounded-[32px] sm:px-14 sm:py-14">
+          <h2 className="relative font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
             Track your sprint. Prove your work.
           </h2>
           <p className="relative mx-auto mt-4 max-w-xl text-base text-ink">

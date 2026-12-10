@@ -80,7 +80,7 @@ export default function AuditPanel() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/50"
+          className="w-full rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/50 sm:w-auto"
         >
           <option value="">All actions</option>
           {actions.map((a) => (

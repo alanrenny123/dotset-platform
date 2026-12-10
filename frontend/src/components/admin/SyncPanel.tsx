@@ -102,7 +102,7 @@ export default function SyncPanel() {
         <button
           onClick={syncNow}
           disabled={busy || status?.running}
-          className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-60"
+          className="sticker-btn bg-butter px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-60"
         >
           {busy ? "Syncing with GitHub…" : "⚡ Sync now"}
         </button>

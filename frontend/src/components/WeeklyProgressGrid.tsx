@@ -126,7 +126,7 @@ export default function WeeklyProgressGrid({
   const toggle = (n: number) => setOpenWeek((cur) => (cur === n ? null : n));
 
   return (
-    <section className="sticker-card mt-8 bg-card p-6">
+    <section className="sticker-card mt-8 bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
@@ -140,7 +140,7 @@ export default function WeeklyProgressGrid({
         </span>
       </div>
 
-      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {weeks.map((w) => {
           const status = statusOf(w);
           const meta = STATUS_META[status];
@@ -214,7 +214,7 @@ export default function WeeklyProgressGrid({
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden px-1.5 pb-2"
           >
-            <div className="mt-5 rounded-[22px] border-[3px] border-ink bg-paper-deep/65 p-5 shadow-[4px_4px_0_#1a1714]">
+            <div className="mt-5 rounded-[22px] border-[3px] border-ink bg-paper-deep/65 p-4 shadow-[4px_4px_0_#1a1714] sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="font-display text-base font-extrabold tracking-tight text-ink">
@@ -262,7 +262,7 @@ export default function WeeklyProgressGrid({
                     🎉 Nothing pending — every task in this week is complete.
                   </p>
                 ) : (
-                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {selected.tasks
                       .filter((t) => !t.completed)
                       .map((t) => (
@@ -284,7 +284,7 @@ export default function WeeklyProgressGrid({
                     when a merged pull request declares them.
                   </p>
                 ) : (
-                  <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+                  <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                     {selected.tasks
                       .filter((t) => t.completed)
                       .map((t) => (

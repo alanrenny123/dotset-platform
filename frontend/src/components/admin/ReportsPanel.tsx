@@ -444,18 +444,18 @@ export default function ReportsPanel() {
             the same verified tables the leaderboard uses.
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <button
             onClick={exportSummary}
             disabled={!summary}
-            className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-50"
+            className="flex-1 rounded-lg border-2 border-ink bg-card px-4 py-2.5 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-50 sm:flex-none"
           >
             Export summary CSV
           </button>
           <button
             onClick={openExport}
             disabled={!report}
-            className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
+            className="sticker-btn flex-1 bg-butter px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-50 sm:flex-none"
           >
             Export Report (PDF)
           </button>
@@ -488,7 +488,7 @@ export default function ReportsPanel() {
         </div>
       )}
 
-      <div className="sticker-card bg-card p-6">
+      <div className="sticker-card bg-card p-5 sm:p-6">
         <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
           Cohort EXP by week
         </h3>
@@ -498,7 +498,7 @@ export default function ReportsPanel() {
       </div>
 
       {/* Feature 2 — week deadline editor + on-time/late report */}
-      <div className="sticker-card bg-card p-6">
+      <div className="sticker-card bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
@@ -509,12 +509,12 @@ export default function ReportsPanel() {
               changes EXP or streaks.
             </p>
           </div>
-          <label className="flex items-center gap-2 text-xs text-muted">
+          <label className="flex w-full flex-col items-start gap-1.5 text-xs text-muted sm:w-auto sm:flex-row sm:items-center sm:gap-2">
             Week
             <select
               value={selectedWeek}
               onChange={(e) => setSelectedWeek(Number(e.target.value))}
-              className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="w-full min-w-0 max-w-full rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50 sm:w-auto"
             >
               {(weeks.length > 0 ? weeks : [{ week_number: 1, title: "Week 1", due_date: null }]).map(
                 (w) => (
@@ -649,7 +649,7 @@ export default function ReportsPanel() {
               </p>
             )}
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full min-w-[560px] text-sm">
                 <thead>
                   <tr className="border-b-2 border-ink text-left text-[11px] uppercase tracking-wider text-muted">
                     <th className="py-2 pr-3">Roll</th>
@@ -707,7 +707,7 @@ export default function ReportsPanel() {
       </div>
 
       {/* Feature 6 — random spot-check sampling */}
-      <div className="sticker-card bg-card p-6">
+      <div className="sticker-card bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
@@ -901,7 +901,7 @@ export default function ReportsPanel() {
 
       {exportOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-ink/40 p-3 py-6 backdrop-blur-sm sm:items-center sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="export-pdf-title"
@@ -909,7 +909,7 @@ export default function ReportsPanel() {
             if (e.target === e.currentTarget) setExportOpen(false);
           }}
         >
-          <div className="sticker-card max-h-[90vh] w-full max-w-lg overflow-y-auto bg-card p-6">
+          <div className="sticker-card max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain bg-card p-4 sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="eyebrow">Export report</p>
@@ -936,12 +936,12 @@ export default function ReportsPanel() {
               </button>
             </div>
 
-            <label className="mt-4 flex items-center justify-between gap-3 text-xs font-semibold text-muted">
+            <label className="mt-4 flex flex-col items-stretch justify-between gap-1.5 text-xs font-semibold text-muted sm:flex-row sm:items-center sm:gap-3">
               Report week
               <select
                 value={exportWeek}
                 onChange={(e) => setExportWeek(Number(e.target.value))}
-                className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                className="w-full rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50 sm:w-auto"
               >
                 {(weeks.length > 0
                   ? weeks
@@ -1035,18 +1035,18 @@ export default function ReportsPanel() {
               })}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+            <div className="mt-6 flex w-full flex-wrap items-center justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setExportOpen(false)}
-                className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-muted transition hover:text-ink"
+                className="flex-1 rounded-lg border-2 border-ink bg-card px-4 py-2.5 text-sm font-bold text-muted transition hover:text-ink sm:flex-none"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={downloadWeeklyPdf}
-                className="sticker-btn bg-butter px-5 py-2 text-sm font-bold text-ink"
+                className="sticker-btn flex-1 bg-butter px-5 py-2.5 text-sm font-bold text-ink sm:flex-none"
               >
                 Download PDF
               </button>

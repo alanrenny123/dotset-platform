@@ -26,7 +26,7 @@ export default function Reveal({
       variants={DEFAULT_VARIANTS}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once, margin: "-60px" }}
+      viewport={{ once, amount: 0.05 }}
       transition={{ duration: 0.52, delay, ease: [0.34, 1.56, 0.64, 1] }}
     >
       {children}

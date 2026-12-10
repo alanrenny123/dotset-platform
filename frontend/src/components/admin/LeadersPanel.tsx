@@ -58,7 +58,7 @@ export default function LeadersPanel() {
         <select
           value={week}
           onChange={(e) => setWeek(Number(e.target.value))}
-          className="rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/50"
+          className="w-full rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/50 sm:w-auto"
         >
           {Array.from({ length: 15 }, (_, i) => i + 1).map((w) => (
             <option key={w} value={w}>

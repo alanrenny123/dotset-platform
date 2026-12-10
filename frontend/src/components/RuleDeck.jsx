@@ -589,7 +589,7 @@ export default function RuleDeck() {
   );
 }
 
-const CSS = String.raw`.rd-root { --rd-ink: var(--ink, #1b1410); --rd-paper: var(--paper, #fbf6ec); --rd-paper-deep: var(--paper-deep, #f3ead9); --rd-card: var(--card, #fffdf8); --rd-red: var(--color-tomato, #f4553a); --rd-yellow: var(--color-butter, #ffc93c); --rd-mint: var(--color-mint, #34d399); --rd-sky: var(--color-sky-500, #4d8dff); --rd-grape: var(--color-grape, #a77bff); margin-top: 3rem; color: var(--rd-ink); font-family: inherit; }
+const CSS = String.raw`.rd-root { --rd-ink: var(--ink, #1b1410); --rd-paper: var(--paper, #fbf6ec); --rd-paper-deep: var(--paper-deep, #f3ead9); --rd-card: var(--card, #fffdf8); --rd-red: var(--color-tomato, #f4553a); --rd-yellow: var(--color-butter, #ffc93c); --rd-mint: var(--color-mint, #34d399); --rd-sky: var(--color-sky-500, #4d8dff); --rd-grape: var(--color-grape, #a77bff); margin-top: 3rem; color: var(--rd-ink); font-family: inherit; min-width: 0; touch-action: pan-y; }
 .rd-root *, .rd-root *::before, .rd-root *::after { box-sizing: border-box; }
 .rd-panel { position: relative; max-width: 1160px; margin: 0 auto; padding: clamp(18px, 3vw, 32px); border: 3px solid var(--rd-ink); border-radius: 28px; background-color: var(--rd-paper-deep); box-shadow: 8px 8px 0 var(--rd-ink); overflow: hidden; }
 .rd-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -601,15 +601,15 @@ const CSS = String.raw`.rd-root { --rd-ink: var(--ink, #1b1410); --rd-paper: var
 .rd-btn--yellow { background: var(--rd-yellow); }
 .rd-open { display: flex; flex-direction: column; gap: 6px; animation: rd-rise .5s ease both; }
 @keyframes rd-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-.rd-deck-area { position: relative; display: flex; align-items: center; justify-content: center; min-height: 480px; padding: 18px 0 26px; }
-.rd-deck { position: relative; width: min(300px, 78vw); aspect-ratio: 3 / 4; perspective: 1100px; }
+.rd-deck-area { position: relative; display: flex; align-items: center; justify-content: center; min-height: 480px; padding: 18px 0 26px; touch-action: pan-y; }
+.rd-deck { position: relative; width: min(320px, 86vw); aspect-ratio: 3 / 4; perspective: 1100px; }
 .rd-stack { position: absolute; inset: 0; transform: translateY(calc(var(--stack) * -12px)) scale(calc(1 - var(--stack) * .045)); transition: transform .35s ease; }
 .rd-stack--top { transform: none; }
 .rd-floor { position: absolute; left: 50%; bottom: -26px; width: 64%; height: 30px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(27, 20, 16, .3), transparent 72%); filter: blur(7px); pointer-events: none; }
 .rd-deal { position: absolute; inset: 0; animation: rd-deal .5s cubic-bezier(.2, .9, .3, 1.15) both; }
 .rd-deal--still { animation: none; }
 @keyframes rd-deal { from { opacity: 0; transform: translateY(34px) scale(.94); } to { opacity: 1; transform: none; } }
-.rd-card-btn { position: absolute; inset: 0; display: block; padding: 0; margin: 0; border: 0; border-radius: 22px; background: transparent; text-align: left; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
+.rd-card-btn { position: absolute; inset: 0; display: block; padding: 0; margin: 0; border: 0; border-radius: 22px; background: transparent; text-align: left; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; outline: none; }
 .rd-card-btn:active { cursor: grabbing; }
 .rd-card-btn:focus-visible { outline: 4px solid var(--rd-sky); outline-offset: 7px; }
 .rd-card-btn--static { cursor: default; }
@@ -645,7 +645,7 @@ const CSS = String.raw`.rd-root { --rd-ink: var(--ink, #1b1410); --rd-paper: var
 .rd-front__foot { display: flex; justify-content: space-between; gap: 10px; margin-top: auto; padding: 10px 16px 13px; border-top: 2px dashed rgba(26, 23, 20, .22); font-family: var(--font-jetbrains), ui-monospace, monospace; font-size: 9.5px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; color: rgba(26, 23, 20, .55); }
 .rd-deck-area--end { min-height: 320px; }
 .rd-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; min-height: 480px; padding: 20px 0 24px; }
-.rd-stage-card { position: relative; width: min(300px, 78vw); aspect-ratio: 3 / 4; perspective: 1100px; }
+.rd-stage-card { position: relative; width: min(320px, 86vw); aspect-ratio: 3 / 4; perspective: 1100px; }
 .rd-end { width: min(560px, 100%); padding: 30px 24px; border: 3px dashed var(--rd-ink); border-radius: 22px; background: var(--rd-card); text-align: center; box-shadow: 5px 5px 0 rgba(26, 23, 20, .12); }
 .rd-end__text { margin: 0 auto 20px; max-width: 42ch; font-size: 16px; line-height: 1.5; }
 .rd-binder { width: 100%; max-width: 760px; margin: 6px auto 0; padding-top: 18px; border-top: 2px dashed rgba(26, 23, 20, .22); }
@@ -661,8 +661,8 @@ const CSS = String.raw`.rd-root { --rd-ink: var(--ink, #1b1410); --rd-paper: var
 .rd-slot__t { display: block; margin-top: 6px; padding-right: 10px; font-family: var(--font-bricolage), system-ui, sans-serif; font-size: 13px; font-weight: 700; line-height: 1.15; }
 @media (max-width: 640px) {
   .rd-root { margin-top: 2rem; }
-  .rd-panel { padding: 16px 12px; border-radius: 22px; box-shadow: 6px 6px 0 var(--rd-ink); }
-  .rd-deck-area { min-height: 450px; }
+  .rd-panel { padding: 16px 10px; border-radius: 22px; box-shadow: 6px 6px 0 var(--rd-ink); }
+  .rd-deck-area { min-height: 430px; }
   .rd-front__head { padding: 13px 14px 10px; }
   .rd-front__title { font-size: 20px; }
   .rd-front__art { min-height: 132px; height: auto; }

@@ -258,7 +258,7 @@ export default function StudentsPanel() {
                 )}
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
               <input
                 type="datetime-local"
                 aria-label="Compliance cutoff (UTC)"
@@ -267,13 +267,13 @@ export default function StudentsPanel() {
                   setCutoffInput(e.target.value);
                   setCutoffMsg(null);
                 }}
-                className="rounded-lg border-2 border-ink bg-card px-4 py-2 font-mono text-sm font-bold outline-none focus:border-indigo-500/60"
+                className="w-full min-w-0 rounded-lg border-2 border-ink bg-card px-3 py-2 font-mono text-sm font-bold outline-none focus:border-indigo-500/60 sm:w-auto sm:px-4"
               />
               <button
                 type="button"
                 onClick={() => saveCutoff(cutoffInput || null)}
                 disabled={cutoffSaving}
-                className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
+                className="sticker-btn shrink-0 bg-butter px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-50"
               >
                 {cutoffSaving ? "Saving…" : "Set cutoff"}
               </button>
@@ -281,7 +281,7 @@ export default function StudentsPanel() {
                 type="button"
                 onClick={() => saveCutoff(null)}
                 disabled={cutoffSaving || !data.compliance_cutoff_at}
-                className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-40"
+                className="shrink-0 rounded-lg border-2 border-ink px-4 py-2.5 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-40"
               >
                 Clear
               </button>
@@ -324,7 +324,7 @@ export default function StudentsPanel() {
               type="button"
               onClick={() => setFilter(f.key)}
               aria-pressed={active}
-              className={`rounded-full border-2 border-ink px-4 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 ${
+              className={`rounded-full border-2 border-ink px-4 py-2.5 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 ${
                 active
                   ? "bg-sky-tint text-ink"
                   : "bg-card text-ink-soft hover:text-ink"
@@ -352,18 +352,33 @@ export default function StudentsPanel() {
           {visible.map((s) => (
             <div
               key={s.id}
-              className="grid grid-cols-1 items-center gap-3 px-5 py-3.5 md:grid-cols-[80px_1fr_210px_175px_110px_80px_70px] md:gap-4"
+              className="flex flex-col gap-3 px-4 py-4 md:grid md:grid-cols-[80px_1fr_210px_175px_110px_80px_70px] md:items-center md:gap-4 md:px-5 md:py-3.5"
             >
-              <div className="font-mono text-sm font-semibold text-indigo-300">
-                {s.roll_no}
-              </div>
-              <div>
-                <div className="text-sm font-medium">{s.full_name}</div>
-                <div className="text-[11px] text-muted">
-                  {s.merged_pr_count} PRs · {s.completed_task_count} tasks
-                  {s.mapping_confidence && ` · ${s.mapping_confidence}`}
+              {/* Mobile header: Roll + Name on left, EXP & Rank pills on right */}
+              <div className="flex items-start justify-between gap-3 md:contents">
+                <div className="flex items-baseline gap-2.5 md:contents">
+                  <div className="font-mono text-sm font-semibold text-indigo-300">
+                    {s.roll_no}
+                  </div>
+                  <div>
+                    <div className="text-sm font-medium">{s.full_name}</div>
+                    <div className="text-[11px] text-muted">
+                      {s.merged_pr_count} PRs · {s.completed_task_count} tasks
+                      {s.mapping_confidence && ` · ${s.mapping_confidence}`}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+                  <span className="rounded-full border-2 border-ink bg-butter px-2.5 py-0.5 font-mono text-xs font-bold text-ink">
+                    {s.exp_total} EXP
+                  </span>
+                  <span className="rounded-full border-2 border-ink bg-paper-deep px-2.5 py-0.5 font-mono text-xs font-bold text-ink">
+                    #{s.rank ?? "—"}
+                  </span>
                 </div>
               </div>
+
+              {/* GitHub username + Set */}
               <div className="flex gap-2">
                 <input
                   value={drafts[s.id] ?? s.github_username ?? ""}
@@ -371,29 +386,34 @@ export default function StudentsPanel() {
                     setDrafts((d) => ({ ...d, [s.id]: e.target.value }))
                   }
                   placeholder="unmapped"
-                  className="w-full rounded-lg border-2 border-ink bg-card px-4 py-2 font-mono text-sm font-bold outline-none focus:border-indigo-500/60"
+                  className="w-full min-w-0 rounded-lg border-2 border-ink bg-card px-4 py-2 font-mono text-sm font-bold outline-none focus:border-indigo-500/60"
                 />
                 <button
                   onClick={() => save(s)}
                   disabled={saving === s.id}
-                  className="sticker-btn shrink-0 bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
+                  className="sticker-btn shrink-0 bg-butter px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-50"
                 >
                   {saving === s.id ? "…" : "Set"}
                 </button>
               </div>
-              {/* Feature 3 — colour-coded status + idle days + last activity */}
-              <div className="flex flex-col gap-0.5">
-                <StatusBadge status={s.activity_status} />
-                <span className="font-mono text-[10px] text-muted">
-                  {s.last_activity_at
-                    ? `${s.days_since_last_activity ?? 0}d idle · ${formatDate(s.last_activity_at)}`
-                    : "no recorded activity"}
-                </span>
+
+              {/* Mobile status row: Activity + Compliance side-by-side; Desktop: separate grid columns */}
+              <div className="flex flex-wrap items-center justify-between gap-2 md:contents">
+                {/* Feature 3 — colour-coded status + idle days + last activity */}
+                <div className="flex flex-col gap-0.5">
+                  <StatusBadge status={s.activity_status} />
+                  <span className="font-mono text-[10px] text-muted">
+                    {s.last_activity_at
+                      ? `${s.days_since_last_activity ?? 0}d idle · ${formatDate(s.last_activity_at)}`
+                      : "no recorded activity"}
+                  </span>
+                </div>
+                {/* Feature 4 — format compliance */}
+                <ComplianceBadge s={s} />
               </div>
-              {/* Feature 4 — format compliance */}
-              <ComplianceBadge s={s} />
-              <div className="font-mono text-sm md:text-right">{s.exp_total}</div>
-              <div className="font-mono text-sm text-muted md:text-right">
+
+              <div className="hidden font-mono text-sm md:block md:text-right">{s.exp_total}</div>
+              <div className="hidden font-mono text-sm text-muted md:block md:text-right">
                 {s.rank ?? "—"}
               </div>
             </div>

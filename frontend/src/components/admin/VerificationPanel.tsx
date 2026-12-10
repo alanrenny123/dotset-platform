@@ -107,7 +107,7 @@ function EvidenceDrawer({
 
       {/* Panel */}
       <div className="relative flex h-full w-full max-w-2xl flex-col border-l-[3px] border-ink bg-card shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b-2 border-ink px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-ink px-4 py-4 sm:px-5">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               Inspect evidence
@@ -120,13 +120,13 @@ function EvidenceDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:border-rose-500/40 hover:text-rose-300"
+            className="shrink-0 rounded-lg border-2 border-ink px-4 py-2.5 text-sm font-bold text-muted transition hover:border-rose-500/40 hover:text-rose-300"
           >
             Close
           </button>
         </div>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5 text-sm">
+        <div className="flex-1 space-y-6 overflow-y-auto px-4 py-5 text-sm sm:px-5">
           {/* -- PR identity ------------------------------------------------ */}
           <section className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -446,7 +446,7 @@ export default function VerificationPanel() {
           {items.map((item) => (
             <li
               key={item.id}
-              className="sticker-card bg-card p-5 transition hover:border-amber-500/30"
+              className="sticker-card bg-card p-4 transition hover:border-amber-500/30 sm:p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
@@ -493,7 +493,7 @@ export default function VerificationPanel() {
                   )}
                 </div>
 
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="flex w-full shrink-0 flex-col items-stretch gap-2 sm:w-auto sm:items-end">
                   <select
                     value={taskPick[item.id] ?? ""}
                     onChange={(e) =>
@@ -502,7 +502,7 @@ export default function VerificationPanel() {
                         [item.id]: Number(e.target.value),
                       }))
                     }
-                    className="w-full max-w-[240px] rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/60 md:w-auto"
+                    className="w-full max-w-none rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/60 sm:max-w-[240px] md:w-auto"
                   >
                     <option value="">Credit to task…</option>
                     {tasks.map((t) => (
@@ -515,7 +515,7 @@ export default function VerificationPanel() {
                     <button
                       onClick={() => setInspecting(item)}
                       disabled={resolving === item.id}
-                      className="rounded-full border-2 border-ink bg-sky-tint px-4 py-2 text-sm font-bold text-ink transition hover:bg-card disabled:opacity-50"
+                      className="rounded-full border-2 border-ink bg-sky-tint px-4 py-2.5 text-sm font-bold text-ink transition hover:bg-card disabled:opacity-50"
                     >
                       Inspect Evidence
                     </button>
@@ -525,21 +525,21 @@ export default function VerificationPanel() {
                       }
                       disabled={resolving === item.id}
                       aria-expanded={rejecting === item.id}
-                      className="rounded-full border-2 border-ink bg-rose-500/10 px-4 py-2 text-sm font-bold text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50"
+                      className="rounded-full border-2 border-ink bg-rose-500/10 px-4 py-2.5 text-sm font-bold text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50"
                     >
                       {rejecting === item.id ? "Cancel" : "Reject Claim"}
                     </button>
                     <button
                       onClick={() => resolve(item.id, "dismiss")}
                       disabled={resolving === item.id}
-                      className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
+                      className="rounded-lg border-2 border-ink px-4 py-2.5 text-sm font-bold text-muted transition hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
                     >
                       Dismiss
                     </button>
                     <button
                       onClick={() => resolve(item.id, "add_task", taskPick[item.id])}
                       disabled={resolving === item.id || !taskPick[item.id]}
-                      className="sticker-btn bg-mint px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
+                      className="sticker-btn bg-mint px-4 py-2.5 text-sm font-bold text-ink disabled:opacity-50"
                     >
                       {resolving === item.id ? "Working…" : "Credit task"}
                     </button>

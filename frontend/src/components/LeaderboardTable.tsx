@@ -55,14 +55,14 @@ export default function LeaderboardTable({
     <div>
       {/* controls */}
       <div className="mb-7 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Leaderboard scope">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto" role="group" aria-label="Leaderboard scope">
           {(["overall", "week"] as Scope[]).map((s) => (
             <button
               key={s}
               type="button"
               onClick={() => load(s, s === "week" ? (week ?? data.week ?? 1) : null)}
               aria-pressed={scope === s}
-              className={`sticker-btn px-5 py-2.5 text-sm font-bold capitalize ${
+              className={`sticker-btn flex-1 px-5 py-2.5 text-sm font-bold capitalize sm:flex-none ${
                 scope === s ? "bg-tomato text-ink" : "bg-card text-ink-soft hover:text-ink"
               }`}
             >
@@ -73,7 +73,7 @@ export default function LeaderboardTable({
 
         {scope === "week" && (
           <div
-            className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto pb-1"
+            className="flex w-full min-w-0 max-w-full items-center gap-1.5 overflow-x-auto pb-1 sm:w-auto"
             role="group"
             aria-label="Week selector"
           >
@@ -290,7 +290,7 @@ function StudentRow({ row }: { row: LeaderboardRow }) {
             </a>
           )}
         </div>
-        <div className="mt-2 flex max-w-[260px] items-center gap-2">
+        <div className="mt-2 flex w-full max-w-[260px] items-center gap-2">
           <ProgressBar percent={row.progress_percent} height="h-1.5" />
           <span className="shrink-0 font-mono text-[10px] font-semibold text-ink-soft">
             {row.progress_percent}%

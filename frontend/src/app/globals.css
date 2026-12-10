@@ -156,10 +156,19 @@ html {
   color-scheme: light;
 }
 
+/* Mobile safety net: never let a stray decorative shadow or wide chip create
+   sideways page scroll. `clip` (not `hidden`) does not establish a scroll
+   container, so the sticky Navbar keeps working. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-figtree), system-ui, sans-serif;
+  max-width: 100%;
 }
 
 /* --------------------------------------------------------------- utilities */
@@ -425,6 +434,26 @@ body {
   .sticker-lift,
   .sticker-btn {
     transition-duration: 0.01s;
+  }
+}
+
+/* --------------------------------------------------------- touch targets */
+/* Phones: primary controls stay at least 44px tall (WCAG/Apple guidance).
+   Inline text links keep their inline flow so dense lists stay readable. */
+@media (max-width: 639px) {
+  button,
+  [role="button"],
+  input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+  select,
+  textarea,
+  .sticker-btn {
+    min-height: 44px;
+  }
+
+  footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

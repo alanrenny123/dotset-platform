@@ -72,7 +72,7 @@ export default function AdminPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Admin console</p>
-          <h1 className="mt-2 font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl">
+          <h1 className="mt-2 font-display text-3xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl">
             Operations console
           </h1>
           <p className="mt-1.5 text-sm text-ink-soft">
@@ -82,18 +82,18 @@ export default function AdminPage() {
         </div>
         <button
           onClick={logout}
-          className="sticker-btn bg-card px-4 py-2 text-sm font-bold text-ink"
+          className="sticker-btn shrink-0 bg-card px-4 py-2.5 text-sm font-bold text-ink"
         >
           Sign out
         </button>
       </div>
 
-      <nav className="mt-7 flex flex-wrap gap-1.5 border-b-[3px] border-ink pb-px">
+      <nav className="mt-7 flex gap-1.5 overflow-x-auto whitespace-nowrap border-b-[3px] border-ink pb-px">
         {visibleTabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`relative px-4 py-2.5 text-sm font-semibold transition ${
+            className={`relative shrink-0 px-4 py-2.5 text-sm font-semibold transition ${
               tab === t.key ? "text-ink" : "text-ink-soft hover:text-ink"
             }`}
           >

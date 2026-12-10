@@ -37,14 +37,16 @@ async function Curriculum({
           key={week.week_number}
           className="sticker-card overflow-hidden bg-card"
         >
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-ink bg-paper-deep px-5 py-4">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-butter text-sm font-bold text-ink shadow-[2px_2px_0_#1a1714]">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-ink bg-paper-deep px-4 py-4 sm:px-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-butter text-sm font-bold text-ink shadow-[2px_2px_0_#1a1714]">
                 {week.week_number}
               </span>
-              <div>
+              <div className="min-w-0">
                 <h2 className="font-semibold">Week {week.week_number}</h2>
-                <p className="text-xs text-muted">{week.title}</p>
+                <p className="truncate text-xs text-muted" title={week.title}>
+                  {week.title}
+                </p>
               </div>
             </div>
             {student && (
@@ -68,7 +70,7 @@ async function Curriculum({
 
           <div className="grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-3">
             {week.groups.map((group) => (
-              <div key={group.name} className="bg-card p-5">
+              <div key={group.name} className="bg-card p-4 sm:p-5">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold">{group.name}</h3>
                   {group.is_milestone && (
@@ -112,7 +114,7 @@ export default function CurriculumPage(props: PageProps<"/curriculum">) {
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
       <div className="mb-9">
         <p className="eyebrow">Curriculum</p>
-        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+        <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
           Curriculum
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">

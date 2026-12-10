@@ -90,20 +90,22 @@ export function ExpChart({ data }: { data: { week: string; exp: number }[] }) {
   return (
     <div className="h-56 w-full">
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={data} margin={{ top: 8, right: 8, left: -4, bottom: 0 }}>
+        <BarChart data={data} margin={{ top: 8, right: 10, left: -4, bottom: 4 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="#e4d9c6" vertical={false} />
           <XAxis
             dataKey="week"
-            tick={{ fill: "#5b544b", fontSize: 11, fontFamily: "var(--font-jetbrains)" }}
+            tick={{ fill: "#5b544b", fontSize: 9, fontFamily: "var(--font-jetbrains)" }}
             axisLine={{ stroke: "#1a1714", strokeWidth: 2 }}
             tickLine={false}
+            tickMargin={4}
+            minTickGap={4}
           />
           <YAxis
             allowDecimals={false}
-            tick={{ fill: "#5b544b", fontSize: 11 }}
+            tick={{ fill: "#5b544b", fontSize: 10 }}
             axisLine={{ stroke: "#1a1714", strokeWidth: 2 }}
             tickLine={false}
-            width={36}
+            width={30}
           />
           <Tooltip
             cursor={{ fill: "rgba(255,90,54,0.10)" }}
@@ -298,7 +300,7 @@ export function ExpActivityChart({
       ) : (
         <div className="mt-4 h-60 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={data} margin={{ top: 8, right: 10, left: -8, bottom: 0 }}>
+            <AreaChart data={data} margin={{ top: 8, right: 26, left: -4, bottom: 4 }}>
               <defs>
                 <linearGradient id="expActivityFill" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#ff5a36" stopOpacity={0.4} />
@@ -315,14 +317,15 @@ export function ExpActivityChart({
                 }}
                 axisLine={{ stroke: "#1a1714", strokeWidth: 2 }}
                 tickLine={false}
-                minTickGap={14}
+                tickMargin={4}
+                minTickGap={20}
               />
               <YAxis
                 allowDecimals={false}
-                tick={{ fill: "#5b544b", fontSize: 10 }}
+                tick={{ fill: "#5b544b", fontSize: 9 }}
                 axisLine={{ stroke: "#1a1714", strokeWidth: 2 }}
                 tickLine={false}
-                width={36}
+                width={30}
                 domain={[0, "auto"]}
               />
               <Tooltip
@@ -362,7 +365,7 @@ export function PrHistoryList({ prs }: { prs: PRHistoryItem[] }) {
       {prs.map((pr) => (
         <li
           key={pr.pr_number}
-          className="rounded-2xl border-[2.5px] border-ink bg-paper px-4 py-3 shadow-[3px_3px_0_#1a1714] transition hover:bg-butter-tint/45"
+          className="rounded-2xl border-[2.5px] border-ink bg-paper px-3.5 py-3 shadow-[3px_3px_0_#1a1714] transition hover:bg-butter-tint/45 sm:px-4"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">

@@ -64,15 +64,15 @@ async function Profile({ paramsPromise }: { paramsPromise: Promise<{ roll: strin
           aria-hidden
           className={`h-24 border-b-[3px] border-ink sm:h-28 ${bannerClass}`}
         />
-        <div className="relative -mt-14 px-5 pb-6 sm:-mt-16 sm:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-5">
-            <div className="flex items-end gap-4">
-              <div className="flex h-24 w-24 shrink-0 rotate-[-3deg] items-center justify-center rounded-2xl border-[3px] border-ink bg-card font-display text-2xl font-extrabold text-ink shadow-hard">
+        <div className="relative -mt-14 px-4 pb-6 sm:-mt-16 sm:px-8">
+          <div className="flex flex-col items-start gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:gap-5">
+            <div className="flex min-w-0 items-end gap-3 sm:gap-4">
+              <div className="flex h-20 w-20 shrink-0 rotate-[-3deg] items-center justify-center rounded-2xl border-[3px] border-ink bg-card font-display text-xl font-extrabold text-ink shadow-hard sm:h-24 sm:w-24 sm:text-2xl">
                 {s.roll_no}
               </div>
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2.5">
-                  <h1 className="font-display text-3xl font-extrabold leading-[1.04] tracking-tight sm:text-4xl">
+                  <h1 className="break-words font-display text-2xl font-extrabold leading-[1.04] tracking-tight sm:text-4xl">
                     {s.full_name}
                   </h1>
                   {s.rank !== null && <RankBadge rank={s.rank} size="lg" />}
@@ -87,7 +87,7 @@ async function Profile({ paramsPromise }: { paramsPromise: Promise<{ roll: strin
                       href={`https://github.com/${s.github_username}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="sticker-btn bg-card px-3 py-1 text-xs font-bold text-ink hover:text-tomato"
+                      className="sticker-btn max-w-full truncate bg-card px-3 py-1 text-xs font-bold text-ink hover:text-tomato"
                     >
                       @{s.github_username} ↗
                     </a>
@@ -101,7 +101,7 @@ async function Profile({ paramsPromise }: { paramsPromise: Promise<{ roll: strin
               </div>
             </div>
 
-            <div className="pb-1 text-right">
+            <div className="pb-1 text-left sm:text-right">
               <div className="font-display text-5xl font-extrabold leading-none tracking-tight text-ink sm:text-6xl">
                 <CountUp value={s.exp_total} />
               </div>
@@ -183,11 +183,11 @@ async function Profile({ paramsPromise }: { paramsPromise: Promise<{ roll: strin
 
       {/* charts + history */}
       <div className="mt-8 grid gap-6 lg:grid-cols-2">
-        <section className="sticker-card bg-card p-6">
+        <section className="sticker-card min-w-0 bg-card p-5 sm:p-6">
           <ExpActivityChart prs={profile.recent_prs} expTotal={s.exp_total} />
         </section>
 
-        <section className="sticker-card bg-card p-6">
+        <section className="sticker-card min-w-0 bg-card p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
               Pull request history
@@ -204,7 +204,7 @@ async function Profile({ paramsPromise }: { paramsPromise: Promise<{ roll: strin
 
       {/* per-week done vs pending — interactive client component */}
       {profile.week_progress.length === 0 ? (
-        <section className="sticker-card mt-8 bg-card p-6">
+        <section className="sticker-card mt-8 bg-card p-5 sm:p-6">
           <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
             Weekly task status
           </h2>
@@ -220,7 +220,7 @@ async function Profile({ paramsPromise }: { paramsPromise: Promise<{ roll: strin
       )}
 
       {/* completed tasks */}
-      <section className="sticker-card mt-8 bg-card p-6">
+      <section className="sticker-card mt-8 bg-card p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
             Verified task completions

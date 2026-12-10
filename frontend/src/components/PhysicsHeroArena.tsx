@@ -364,7 +364,7 @@ class World {
     const w = this.width;
     if (w >= 900) return { letter: { w: 112, h: 96, glyph: 60, radius: 18 }, chipScale: 1 };
     if (w >= 640) return { letter: { w: 82, h: 70, glyph: 44, radius: 14 }, chipScale: 1 };
-    return { letter: { w: 52, h: 44, glyph: 28, radius: 10 }, chipScale: 0.75 };
+    return { letter: { w: 46, h: 40, glyph: 24, radius: 9 }, chipScale: 0.7 };
   }
 
   private makeBody(id: string, w: number, h: number, mass: number, restitution: number): Body {
@@ -396,8 +396,8 @@ class World {
   private createPieces(): void {
     const { letter, chipScale } = this.pieceSizes();
 
-    // Letters: laid out in reading order, centered with 10px gaps.
-    const gap = 10;
+    // Letters: laid out in reading order, centered with small mobile gaps.
+    const gap = this.width < 640 ? 6 : 10;
     const total = HERO_WORD.length * letter.w + (HERO_WORD.length - 1) * gap;
     const startX = (this.width - total) / 2;
     HERO_WORD.split("").forEach((ch, i) => {
@@ -541,7 +541,7 @@ class World {
   /** Reduced-motion layout: letters seated in reading order, chips composed. */
   private compose(): void {
     const { letter } = this.pieceSizes();
-    const gap = 10;
+    const gap = this.width < 640 ? 6 : 10;
     const total = HERO_WORD.length * letter.w + (HERO_WORD.length - 1) * gap;
     const startX = (this.width - total) / 2;
     const floorY = this.height;
@@ -1067,16 +1067,17 @@ export default function PhysicsHeroArena() {
     <div
       ref={arenaRef}
       aria-label="Interactive physics arena — drag the DOTSET blocks and chips"
-      className="relative z-10 h-[400px] w-full overflow-hidden rounded-[28px] border-[3px] border-ink bg-card shadow-hard-lg sm:h-[420px] lg:h-[480px]"
+      className="relative z-10 h-[340px] w-full overflow-hidden rounded-[22px] border-[3px] border-ink bg-card shadow-hard-lg sm:h-[460px] sm:rounded-[28px] lg:h-[480px]"
       style={{ touchAction: "pan-y" }}
     >
       {/* canvas dot grid */}
       <div className="grid-bg pointer-events-none absolute inset-0" aria-hidden />
 
-      {/* decorative mini toolbar (top-left) */}
+      {/* decorative mini toolbar (top-left; hidden on phones so it never
+          crowds the Shake / Reset controls) */}
       <div
         aria-hidden
-        className="pointer-events-none absolute left-4 top-4 z-10 flex items-center gap-1 rounded-full border-[3px] border-ink bg-card px-2 py-1.5 shadow-[3px_3px_0_#1a1714]"
+        className="pointer-events-none absolute left-4 top-4 z-10 hidden items-center gap-1 rounded-full border-[3px] border-ink bg-card px-2 py-1.5 shadow-[3px_3px_0_#1a1714] sm:flex"
       >
         {["cursor", "square", "circle", "type", "pen"].map((k, i) => (
           <span
@@ -1101,12 +1102,12 @@ export default function PhysicsHeroArena() {
       </div>
 
       {/* controls (top-right) */}
-      <div className="absolute right-4 top-4 z-10 flex items-center gap-2">
+      <div className="absolute right-3 top-3 z-10 flex items-center gap-1.5 sm:right-4 sm:top-4 sm:gap-2">
         {shakeVisible && (
           <button
             type="button"
             onClick={() => worldRef.current?.shake()}
-            className="sticker-btn flex items-center gap-1.5 bg-butter px-4 py-2 text-sm font-semibold text-ink"
+            className="sticker-btn flex items-center gap-1.5 bg-butter px-3.5 py-2.5 text-sm font-semibold text-ink sm:px-4 sm:py-2"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
               <path d="M12 3l1.9 4.6L18.5 9.5 13.9 11.4 12 16l-1.9-4.6L5.5 9.5l4.6-1.9z" />
@@ -1118,7 +1119,7 @@ export default function PhysicsHeroArena() {
         <button
           type="button"
           onClick={() => worldRef.current?.reset()}
-          className="sticker-btn flex items-center gap-1.5 bg-card px-4 py-2 text-sm font-semibold text-ink"
+          className="sticker-btn flex items-center gap-1.5 bg-card px-3.5 py-2.5 text-sm font-semibold text-ink sm:px-4 sm:py-2"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
             <path d="M3 12a9 9 0 1 0 3-6.7" />
@@ -1133,7 +1134,7 @@ export default function PhysicsHeroArena() {
 
       {/* grab hint (fades after the first grab) */}
       <div
-        className={`pointer-events-none absolute bottom-4 left-4 z-10 font-mono text-[13px] text-ink-soft transition-opacity duration-500 ${
+        className={`pointer-events-none absolute bottom-3 left-3 z-10 font-mono text-[11px] text-ink-soft transition-opacity duration-500 sm:bottom-4 sm:left-4 sm:text-[13px] ${
           hintGone ? "opacity-0" : "opacity-100"
         }`}
         aria-hidden={hintGone}
