@@ -13,8 +13,14 @@ for Dotset's *Data Engineering Sprint 1* cohort, following the user's 5-step pla
 | 1 | Understand spec + inspect official repo; architecture, curriculum structure | ✅ Complete |
 | 2 | Database, backend, student mapping, curriculum extraction, GitHub API integration | ✅ Complete |
 | 3 | Premium frontend (landing, leaderboard, profiles, dashboards) | ✅ Complete |
-| 4 | Connect pages to backend; 15-min scheduler, EXP, task tracking, reports | 🟡 Mostly built — see §11 |
-| 5 | End-to-end tests on real public GitHub data; fix critical bugs | ⬜ Not started |
+| 4 | Connect pages to backend; 15-min scheduler, EXP, task tracking, reports | ✅ Complete |
+| 5 | End-to-end tests on real public GitHub data; fix critical bugs | ✅ Complete |
+
+## Live Deployment (Production)
+- **Frontend (Vercel)**: `https://dotset-platform.vercel.app/` (proxies `/api/**` to Render via `BACKEND_URL`)
+- **Backend (Render)**: `https://dotset-backend.onrender.com` (`SYNC_ENABLED=1`, APScheduler 15-min GitHub sync)
+- **Database (Neon)**: PostgreSQL project `blue-resonance-95625135` (ap-southeast-1)
+- **Keep-Alive (cron-job.org)**: Pings `https://dotset-backend.onrender.com/health` every 10 minutes (`*/10 * * * *`) so Render stays awake for the 15-min scheduler.
 
 - **Spec**: `C:\Users\HP\Desktop\# DOTSET – COHORT MANAGEMENT, PERFO.txt` (1,421 lines).
 - Focus: Data Engineering Sprint 1 only. Rust and UI/UX cohorts are future features.

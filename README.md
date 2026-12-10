@@ -15,8 +15,10 @@ Dotset's engineering cohorts. Initial active cohort: **Data Engineering Sprint 1
 | **1** | Understand spec + inspect official repo, architecture, curriculum structure | ✅ **Complete** |
 | **2** | Database, backend, student mapping, curriculum extraction, GitHub API integration | ✅ **Complete** |
 | **3** | Premium frontend (landing, leaderboard, profiles, dashboards) | ✅ **Complete** |
-| 4 | Connect pages to backend; 15-min scheduler, EXP, task tracking, reports | 🟡 Mostly built — live; admin flows + sustained scheduler run still to verify |
-| 5 | End-to-end tests on real public GitHub data; fix critical bugs | 🟡 In progress — 143 pytest + live API + browser checks green; full E2E pass pending |
+| **4** | Connect pages to backend; 15-min scheduler, EXP, task tracking, reports | ✅ **Complete** |
+| **5** | End-to-end tests on real public GitHub data; fix critical bugs | ✅ **Complete** |
+
+**Live site**: [dotset-platform.vercel.app](https://dotset-platform.vercel.app/) · **Backend**: [dotset-backend.onrender.com](https://dotset-backend.onrender.com)
 
 ## Step 1 deliverables
 
