@@ -22,6 +22,27 @@ for Dotset's *Data Engineering Sprint 1* cohort, following the user's 5-step pla
 - **Database (Neon)**: PostgreSQL project `blue-resonance-95625135` (ap-southeast-1)
 - **Keep-Alive (cron-job.org)**: Pings `https://dotset-backend.onrender.com/health` every 10 minutes (`*/10 * * * *`) so Render stays awake for the 15-min scheduler.
 
+### How the Production Workflow Runs Automatically
+```text
+[Student opens/merges PR on GitHub]
+        │
+        ▼  (kept awake every 10m by cron-job.org → /health)
+[Render Backend: APScheduler runs every 15 min (SYNC_ENABLED=1)]
+        │  1. Fetches delta PRs from StartwithDot/DATA_ENGINEERING_SPRINT-1
+        │  2. If mapped student + merged + valid task ID in commit/title/body:
+        │     → Awards +4 EXP, credits task_completions, updates ranks & Option 1 streaks
+        │  3. If missing task ID, unmapped GitHub handle, or Feature 1 sanity flag:
+        │     → Queues item in verification_queue for /admin review (never guesses)
+        ▼
+[Neon PostgreSQL (blue-resonance-95625135)]  ◄── single source of truth
+        ▲
+        │  /api/** rewrite via BACKEND_URL
+[Vercel Next.js 16 (dotset-platform.vercel.app)] ──► Students & Admins (mobile + desktop)
+```
+
+- **Zero manual work for normal PRs**: Once students use the standard task ID format in their commit/PR titles, EXP, task completions, streaks, and leaderboard rankings update automatically within 15 minutes.
+- **When `/admin` is used**: Only for reviewing flagged/ambiguous items in **Verification queue**, mapping a brand-new student's GitHub handle, setting week deadlines, freezing weekly snapshots, or exporting PDF reports.
+
 - **Spec**: `C:\Users\HP\Desktop\# DOTSET – COHORT MANAGEMENT, PERFO.txt` (1,421 lines).
 - Focus: Data Engineering Sprint 1 only. Rust and UI/UX cohorts are future features.
 - Hard rules: never require company GitHub credentials/webhooks/admin access — **public REST
