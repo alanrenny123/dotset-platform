@@ -27,7 +27,9 @@ Dotset's engineering cohorts. Initial active cohort: **Data Engineering Sprint 1
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Full system architecture: components, 17-table DB design with constraint-enforced business rules, GitHub sync algorithm, task-extraction parser rules, auth/RBAC, API surface, frontend plan, 20-scenario test plan, phases, open decisions |
 | [`docs/curriculum.json`](docs/curriculum.json) | **Verified curriculum dataset** extracted verbatim from the official repo: 15 weeks → 44 groups → 118 tasks (IDs, names, descriptions, milestone flags) |
 | [`docs/student-mapping-seed.json`](docs/student-mapping-seed.json) | 19-student roster + GitHub username mapping with evidence and confidence levels, plus observed PR statistics |
-| [`docs/HANDOFF.md`](docs/HANDOFF.md) | **Full handoff document** — everything needed to continue in a fresh session: commands, credentials, architecture, rules, gotchas, live data state, remaining work |
+| [`docs/HANDOFF.md`](docs/HANDOFF.md) | **Full handoff document** — everything needed to continue in a fresh session: commands, credentials, architecture, rules, gotchas, live data state, deployment workflow |
+| [`docs/INVIGILATOR_GUIDE.md`](docs/INVIGILATOR_GUIDE.md) | **Invigilator & Reviewer Guide** — plain-English explanation of scoring, Option 1 streaks, all 6 invigilator features, filtered PDF export, and 15-min auto-sync |
+| [`docs/dotset-walkthrough.mp4`](docs/dotset-walkthrough.mp4) | **Full-site walkthrough video** demonstrating homepage, leaderboard, student profiles, curriculum, activity, and all 6 admin tabs |
 
 ## Step 2 deliverables
 
