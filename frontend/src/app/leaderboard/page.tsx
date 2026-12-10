@@ -17,15 +17,18 @@ async function Board() {
 
 export default function LeaderboardPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+    <div className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 sm:py-16">
       <div className="mb-10">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Leaderboard</h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Ranked by <strong className="text-foreground">EXP</strong> — earned when a
-          pull request is merged into the official cohort repository, or as the
-          audited pre-platform baseline for work verified in the cohort&apos;s
-          manual tracker. Task completions and merged-PR counts are shown
-          separately because they are different things.
+        <p className="eyebrow">Standings</p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-6xl">
+          Leaderboard
+        </h1>
+        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-soft">
+          Ranked by <strong className="text-ink">EXP</strong> — earned when a pull
+          request is merged into the official cohort repository, or as the audited
+          pre-platform baseline for work verified in the cohort&apos;s manual
+          tracker. Task completions and merged-PR counts are shown separately
+          because they are different things.
         </p>
       </div>
 

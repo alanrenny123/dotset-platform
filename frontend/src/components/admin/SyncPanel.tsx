@@ -52,14 +52,14 @@ export default function SyncPanel() {
   return (
     <div className="space-y-6">
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">
           {error}
         </div>
       )}
 
       {/* status cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-2xl border border-edge bg-surface/50 p-5">
+        <div className="sticker-card bg-card p-5">
           <div className="text-xs uppercase tracking-wider text-muted">State</div>
           <div className="mt-2 flex items-center gap-2">
             <span
@@ -72,7 +72,7 @@ export default function SyncPanel() {
             </span>
           </div>
         </div>
-        <div className="rounded-2xl border border-edge bg-surface/50 p-5">
+        <div className="sticker-card bg-card p-5">
           <div className="text-xs uppercase tracking-wider text-muted">Last success</div>
           <div className="mt-2 text-sm font-semibold">
             {status?.last_success_at
@@ -80,7 +80,7 @@ export default function SyncPanel() {
               : "Never (backfill in progress)"}
           </div>
         </div>
-        <div className="rounded-2xl border border-edge bg-surface/50 p-5">
+        <div className="sticker-card bg-card p-5">
           <div className="text-xs uppercase tracking-wider text-muted">Next scheduled</div>
           <div className="mt-2 text-sm font-semibold">
             {status?.next_run_at ? formatDateTime(status.next_run_at) : "—"}
@@ -89,7 +89,7 @@ export default function SyncPanel() {
             every {status?.interval_minutes ?? 15} minutes
           </div>
         </div>
-        <div className="rounded-2xl border border-edge bg-surface/50 p-5">
+        <div className="sticker-card bg-card p-5">
           <div className="text-xs uppercase tracking-wider text-muted">Backfill</div>
           <div className="mt-2 text-sm font-semibold">
             {status?.backfill_complete ? "Complete ✓" : "In progress"}
@@ -98,11 +98,11 @@ export default function SyncPanel() {
       </div>
 
       {/* sync now */}
-      <div className="flex flex-wrap items-center gap-4 rounded-2xl border border-edge bg-surface/50 p-5">
+      <div className="flex flex-wrap items-center gap-4 sticker-card bg-card p-5">
         <button
           onClick={syncNow}
           disabled={busy || status?.running}
-          className="rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(99,102,241,0.3)] transition hover:shadow-[0_8px_30px_rgba(99,102,241,0.5)] disabled:opacity-60"
+          className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-60"
         >
           {busy ? "Syncing with GitHub…" : "⚡ Sync now"}
         </button>
@@ -114,14 +114,14 @@ export default function SyncPanel() {
 
       {/* last manual run result */}
       {lastRun && (
-        <div className="rounded-2xl border border-edge bg-surface/50 p-5">
+        <div className="sticker-card bg-card p-5">
           <div className="flex items-center gap-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
               Last run result
             </h3>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase ${
-                STATUS_TONE[lastRun.status] ?? "bg-surface-2 text-muted"
+                STATUS_TONE[lastRun.status] ?? "bg-paper-deep text-ink-soft"
               }`}
             >
               {lastRun.status}
@@ -136,7 +136,7 @@ export default function SyncPanel() {
               ["EXP created", lastRun.exp_transactions_created],
               ["API calls", lastRun.api_calls],
             ].map(([label, value]) => (
-              <div key={String(label)} className="rounded-xl bg-surface-2/60 px-3 py-2.5">
+              <div key={String(label)} className="rounded-xl border-2 border-ink bg-card px-3 py-2.5">
                 <div className="font-mono text-lg font-bold">{value}</div>
                 <div className="text-[10px] uppercase tracking-wider text-muted">
                   {label}
@@ -162,17 +162,17 @@ export default function SyncPanel() {
       )}
 
       {/* recent runs */}
-      <div className="overflow-hidden rounded-2xl border border-edge bg-surface/50">
-        <div className="border-b border-edge bg-surface-2/50 px-5 py-3.5 text-sm font-semibold">
+      <div className="sticker-card overflow-hidden bg-card">
+        <div className="border-b-[3px] border-ink bg-paper-deep px-5 py-3.5 text-sm font-semibold">
           Recent runs
         </div>
-        <div className="divide-y divide-edge/70">
+        <div className="divide-y divide-rule">
           {(status?.recent_runs ?? []).map((run) => (
             <div key={run.id} className="grid grid-cols-2 gap-3 px-5 py-3.5 text-sm sm:grid-cols-6">
               <div>
                 <span
                   className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${
-                    STATUS_TONE[run.status] ?? "bg-surface-2 text-muted"
+                    STATUS_TONE[run.status] ?? "bg-paper-deep text-ink-soft"
                   }`}
                 >
                   {run.status}
@@ -200,7 +200,7 @@ export default function SyncPanel() {
       </div>
 
       {status?.last_error && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
+        <div className="rounded-2xl border-2 border-ink bg-butter-tint px-4 py-3 text-xs text-ink">
           Last error: {status.last_error}
         </div>
       )}

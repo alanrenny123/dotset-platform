@@ -50,7 +50,7 @@ export default function LeadersPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Weekly leaders</h2>
+          <h2 className="font-display text-xl font-extrabold tracking-tight">Weekly leaders</h2>
           <p className="text-xs text-muted">
             EXP earned only from pull requests merged during the selected week.
           </p>
@@ -58,7 +58,7 @@ export default function LeadersPanel() {
         <select
           value={week}
           onChange={(e) => setWeek(Number(e.target.value))}
-          className="rounded-xl border border-edge bg-surface px-4 py-2.5 text-sm outline-none focus:border-indigo-500/50"
+          className="rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/50"
         >
           {Array.from({ length: 15 }, (_, i) => i + 1).map((w) => (
             <option key={w} value={w}>
@@ -69,18 +69,18 @@ export default function LeadersPanel() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">
           {error}
         </div>
       )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* weekly */}
-        <div className="overflow-hidden rounded-2xl border border-edge bg-surface/50">
-          <div className="border-b border-edge bg-surface-2/50 px-5 py-3.5 text-sm font-semibold">
+        <div className="sticker-card overflow-hidden bg-card">
+          <div className="border-b-[3px] border-ink bg-paper-deep px-5 py-3.5 text-sm font-semibold">
             Week {week} standings
           </div>
-          <div className="divide-y divide-edge/70">
+          <div className="divide-y divide-rule">
             {loading ? (
               Array.from({ length: 4 }).map((_, i) => (
                 <div key={i} className="skeleton mx-5 my-3 h-14" />
@@ -113,11 +113,11 @@ export default function LeadersPanel() {
         </div>
 
         {/* overall top 5 */}
-        <div className="overflow-hidden rounded-2xl border border-edge bg-surface/50">
-          <div className="border-b border-edge bg-surface-2/50 px-5 py-3.5 text-sm font-semibold">
+        <div className="sticker-card overflow-hidden bg-card">
+          <div className="border-b-[3px] border-ink bg-paper-deep px-5 py-3.5 text-sm font-semibold">
             Overall top 5
           </div>
-          <div className="divide-y divide-edge/70">
+          <div className="divide-y divide-rule">
             {overall.map((row) => (
               <Link
                 key={row.roll_no}

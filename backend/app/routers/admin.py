@@ -6,7 +6,7 @@ import json
 import random
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
@@ -679,10 +679,53 @@ def weekly_report(
             )
         ).scalars()
     )
-    week_task_ids = list(
-        db.execute(select(Task.id).where(Task.week_id == week.id)).scalars()
+    # Natural roll order (DE1, DE2, … DE20) for readable reports/PDFs.
+    students.sort(
+        key=lambda s: (
+            int(s.roll_no[2:]) if s.roll_no[2:].isdigit() else 10**6,
+            s.roll_no,
+        )
     )
+    week_task_rows = list(
+        db.execute(
+            select(Task.id, Task.task_id)
+            .where(Task.week_id == week.id)
+            .order_by(Task.sort_order, Task.id)
+        ).all()
+    )
+    week_task_ids = [int(task_pk) for task_pk, _ in week_task_rows]
     week_tasks = len(week_task_ids)
+
+    # One query for the whole week: completions per student, so weekly
+    # counts and pending-ID lists never fan out into N+1 lookups.
+    week_completions: dict[int, set[int]] = {}
+    if week_task_ids:
+        for sid, task_pk in db.execute(
+            select(TaskCompletion.student_id, TaskCompletion.task_id).where(
+                TaskCompletion.task_id.in_(week_task_ids)
+            )
+        ).all():
+            week_completions.setdefault(int(sid), set()).add(int(task_pk))
+
+    # Cumulative view for the PDF export: every task in Weeks 1..N, plus one
+    # completion query for those tasks. Still two queries total, never N+1.
+    cumulative_task_rows = list(
+        db.execute(
+            select(Task.id, Task.task_id)
+            .join(Week, Week.id == Task.week_id)
+            .where(Week.cohort_id == cohort.id, Week.week_number <= week_number)
+            .order_by(Week.week_number, Task.sort_order, Task.id)
+        ).all()
+    )
+    cumulative_task_ids = [int(task_pk) for task_pk, _ in cumulative_task_rows]
+    cumulative_completions: dict[int, set[int]] = {}
+    if cumulative_task_ids:
+        for sid, task_pk in db.execute(
+            select(TaskCompletion.student_id, TaskCompletion.task_id).where(
+                TaskCompletion.task_id.in_(cumulative_task_ids)
+            )
+        ).all():
+            cumulative_completions.setdefault(int(sid), set()).add(int(task_pk))
 
     # Feature 2 — punctuality of this week's completions: ONE query for every
     # completion in the week, bucketed in Python. With no deadline set every
@@ -714,15 +757,24 @@ def weekly_report(
     ).scalar_one()
 
     for s in students:
-        done = db.execute(
-            select(func.count(TaskCompletion.id)).where(
-                TaskCompletion.student_id == s.id,
-                TaskCompletion.task_id.in_(week_task_ids) if week_task_ids else False,
-            )
-        ).scalar_one()
-        total_completed_records += int(done)
+        completed_ids = week_completions.get(int(s.id), set())
+        done = len(completed_ids)
+        total_completed_records += done
         if done:
             students_with_task += 1
+        pending_ids = [
+            task_code
+            for task_pk, task_code in week_task_rows
+            if int(task_pk) not in completed_ids
+        ]
+
+        cumulative_done_ids = cumulative_completions.get(int(s.id), set())
+        cumulative_done = len(cumulative_done_ids)
+        cumulative_pending_ids = [
+            task_code
+            for task_pk, task_code in cumulative_task_rows
+            if int(task_pk) not in cumulative_done_ids
+        ]
 
         on_time_n, late_n = punctuality.get(int(s.id), [0, 0])
         rows.append(
@@ -739,6 +791,15 @@ def weekly_report(
                 exp_earned=s.exp_total,
                 on_time_count=on_time_n,
                 late_count=late_n,
+                discord_username=s.discord_username,
+                week_total_tasks=week_tasks,
+                week_completed_tasks=done,
+                week_pending_tasks=max(week_tasks - done, 0),
+                pending_task_ids=pending_ids,
+                cumulative_total_tasks=len(cumulative_task_ids),
+                cumulative_completed_tasks=cumulative_done,
+                cumulative_pending_tasks=max(len(cumulative_task_ids) - cumulative_done, 0),
+                cumulative_pending_task_ids=cumulative_pending_ids,
                 **activity_for_student(s.github_username, last_map.get(s.id), now),
             )
         )
@@ -753,6 +814,7 @@ def weekly_report(
     return WeeklyReport(
         cohort=cohort.name,
         week_number=week_number,
+        week_title=week.title,
         total_students=len(students),
         total_available_tasks=week_tasks,
         students_with_at_least_one_task=students_with_task,
@@ -795,6 +857,336 @@ def weekly_report_csv(
         media_type="text/csv",
         headers={
             "Content-Disposition": f'attachment; filename="de-sprint-1-week{week_number}-report.csv"'
+        },
+    )
+
+
+# -- filtered weekly PDF export (landscape A4, Excel-style grid) ------------
+
+_REPORT_FILTERS: dict[str, str] = {
+    "all": "All Students",
+    "pending": "Students with Pending Tasks",
+    "completed_all": "Students Who Completed All Tasks",
+    "none_completed": "Students Who Haven't Completed Any Task",
+    # Backwards-compatible alias kept for older links/tests.
+    "completed_any": "Students Having Completed Any Task",
+}
+
+_REPORT_SCOPES = ("this_week", "cumulative")
+
+# Defaults from the spec: `pending`/`completed_all` inspect Week N, while
+# `none_completed` means "hasn't completed anything in Weeks 1..N".
+_DEFAULT_SCOPE: dict[str, str] = {
+    "all": "this_week",
+    "pending": "this_week",
+    "completed_all": "this_week",
+    "none_completed": "cumulative",
+    "completed_any": "this_week",
+}
+
+
+def _scoped_counts(
+    row: StudentReportRow, scope: str
+) -> tuple[int, int, int, list[str]]:
+    """Return (total, completed, pending, pending_ids) for the chosen scope."""
+    if scope == "cumulative":
+        return (
+            row.cumulative_total_tasks,
+            row.cumulative_completed_tasks,
+            row.cumulative_pending_tasks,
+            row.cumulative_pending_task_ids,
+        )
+    return (
+        row.week_total_tasks,
+        row.week_completed_tasks,
+        row.week_pending_tasks,
+        row.pending_task_ids,
+    )
+
+
+def _scoped_completion_percent(row: StudentReportRow, scope: str) -> float:
+    total, completed, _, _ = _scoped_counts(row, scope)
+    if total <= 0:
+        return 0.0
+    return round(completed / total * 100, 1)
+
+
+def _filter_report_rows(
+    rows: list[StudentReportRow], report_filter: str, scope: str
+) -> list[StudentReportRow]:
+    """Apply one export filter using the selected week / cumulative counts."""
+    if report_filter == "pending":
+        return [r for r in rows if _scoped_counts(r, scope)[2] > 0]
+    if report_filter == "completed_all":
+        return [
+            r
+            for r in rows
+            if _scoped_counts(r, scope)[0] > 0
+            and _scoped_counts(r, scope)[2] == 0
+        ]
+    if report_filter == "none_completed":
+        return [r for r in rows if _scoped_counts(r, scope)[1] == 0]
+    if report_filter == "completed_any":
+        return [r for r in rows if _scoped_counts(r, scope)[1] > 0]
+    return list(rows)
+
+
+def _scope_label(scope: str, week_number: int) -> str:
+    if scope == "cumulative":
+        return f"Weeks 1–{week_number} (Cumulative)"
+    return f"Week {week_number} only"
+
+
+def _build_weekly_pdf(
+    report: WeeklyReport, report_filter: str, scope: str = "this_week"
+) -> bytes:
+    """Render the filtered weekly report as a professional landscape PDF.
+
+    Pure-Python via ReportLab — no browser, no OS font/Excel dependency.
+    ``scope == "cumulative"`` covers every task in Weeks 1..N in the table
+    columns, KPIs and title.
+    """
+    from io import BytesIO
+    from xml.sax.saxutils import escape
+
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_CENTER, TA_RIGHT
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    rows = _filter_report_rows(report.rows, report_filter, scope)
+    generated = datetime.now(timezone.utc).strftime("%d %b %Y, %H:%M UTC")
+    week_title = report.week_title or f"Week {report.week_number}"
+    scope_label = _scope_label(scope, report.week_number)
+    filter_label = _REPORT_FILTERS[report_filter]
+
+    ink = colors.HexColor("#1a1714")
+    header_bg = colors.HexColor("#1F3864")
+    grid = colors.HexColor("#B7BFCC")
+    stripe = colors.HexColor("#F2F5FA")
+    muted = colors.HexColor("#5B6472")
+    green = colors.HexColor("#0f7a55")
+    amber = colors.HexColor("#9a6a00")
+
+    title_style = ParagraphStyle(
+        "title", fontName="Helvetica-Bold", fontSize=18, leading=21, textColor=ink
+    )
+    sub_style = ParagraphStyle(
+        "sub", fontName="Helvetica", fontSize=8.6, leading=11, textColor=muted
+    )
+    kpi_label = ParagraphStyle(
+        "kpiLabel", fontName="Helvetica-Bold", fontSize=6.8, leading=8.4, textColor=muted
+    )
+    kpi_value = ParagraphStyle(
+        "kpiValue", fontName="Helvetica-Bold", fontSize=14.5, leading=16.5, textColor=ink
+    )
+    th = ParagraphStyle(
+        "th", fontName="Helvetica-Bold", fontSize=7, leading=8.4, textColor=colors.white
+    )
+    td = ParagraphStyle("td", fontName="Helvetica", fontSize=7, leading=8.6, textColor=ink)
+    td_bold = ParagraphStyle("tdBold", parent=td, fontName="Helvetica-Bold")
+    td_center = ParagraphStyle("tdCenter", parent=td, alignment=TA_CENTER)
+    td_right = ParagraphStyle("tdRight", parent=td, alignment=TA_RIGHT)
+    status_done = ParagraphStyle("statusDone", parent=td_center, textColor=green)
+    status_progress = ParagraphStyle("statusProgress", parent=td_center, textColor=amber)
+    status_none = ParagraphStyle("statusNone", parent=td_center, textColor=muted)
+
+    def cell(value: str, style: ParagraphStyle = td) -> Paragraph:
+        return Paragraph(escape(value), style)
+
+    completed_all = sum(
+        1
+        for r in rows
+        if _scoped_counts(r, scope)[0] > 0 and _scoped_counts(r, scope)[2] == 0
+    )
+    pending_rows = sum(1 for r in rows if _scoped_counts(r, scope)[2] > 0)
+    avg_pct = (
+        round(sum(_scoped_completion_percent(r, scope) for r in rows) / len(rows), 1)
+        if rows
+        else 0.0
+    )
+
+    kpi_data = [
+        [
+            Paragraph("STUDENTS SHOWN", kpi_label),
+            Paragraph("COMPLETED ALL", kpi_label),
+            Paragraph("PENDING", kpi_label),
+            Paragraph("AVG COMPLETION %", kpi_label),
+        ],
+        [
+            Paragraph(str(len(rows)), kpi_value),
+            Paragraph(str(completed_all), kpi_value),
+            Paragraph(str(pending_rows), kpi_value),
+            Paragraph(f"{avg_pct:.1f}%", kpi_value),
+        ],
+    ]
+    usable_width = landscape(A4)[0] - 28 * mm
+    kpi_table = Table(kpi_data, colWidths=[usable_width / 4] * 4)
+    kpi_table.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), colors.white),
+                ("BOX", (0, 0), (-1, -1), 0.7, grid),
+                ("INNERGRID", (0, 0), (-1, -1), 0.45, grid),
+                ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+            ]
+        )
+    )
+
+    header = [
+        "#",
+        "Roll No",
+        "Student Name",
+        "Discord Username",
+        "Done / Total",
+        "Pending",
+        "Completion %",
+        "Status",
+        "Pending Tasks (Asked)",
+        "EXP",
+    ]
+    table_data: list[list[Paragraph]] = [[cell(h, th) for h in header]]
+    for index, row in enumerate(rows, start=1):
+        total, completed, pending, pending_ids = _scoped_counts(row, scope)
+        pct = _scoped_completion_percent(row, scope)
+        if total > 0 and pending == 0:
+            status_cell = Paragraph("Completed", status_done)
+        elif completed > 0:
+            status_cell = Paragraph("In progress", status_progress)
+        else:
+            status_cell = Paragraph("Not started", status_none)
+        table_data.append(
+            [
+                cell(str(index), td_center),
+                cell(row.roll_no, td_bold),
+                cell(row.full_name),
+                cell(row.discord_username or "—"),
+                cell(f"{completed} / {total}", td_center),
+                cell(str(pending), td_center),
+                cell(f"{pct:.1f}%", td_center),
+                status_cell,
+                cell(", ".join(pending_ids) if pending_ids else "None"),
+                cell(str(row.exp_earned), td_right),
+            ]
+        )
+
+    col_widths = [22, 44, 84, 86, 46, 42, 50, 54, 294, 34]
+    empty_row = len(table_data) == 1
+    if empty_row:
+        table_data.append([cell("No students match this filter.")] + [cell("")] * 9)
+
+    main_table = Table(table_data, colWidths=col_widths, repeatRows=1)
+    style_commands = [
+        ("BACKGROUND", (0, 0), (-1, 0), header_bg),
+        ("GRID", (0, 0), (-1, -1), 0.45, grid),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3.5),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3.5),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, stripe]),
+    ]
+    if empty_row:
+        style_commands.append(("SPAN", (0, 1), (-1, 1)))
+    main_table.setStyle(TableStyle(style_commands))
+
+    def footer(canvas, doc) -> None:
+        canvas.saveState()
+        canvas.setStrokeColor(grid)
+        canvas.setLineWidth(0.5)
+        canvas.line(doc.leftMargin, 20, landscape(A4)[0] - doc.rightMargin, 20)
+        canvas.setFont("Helvetica", 6.8)
+        canvas.setFillColor(muted)
+        canvas.drawString(
+            doc.leftMargin,
+            13,
+            f"DOTSET · Week {report.week_number} · {filter_label} · {scope_label}",
+        )
+        canvas.drawRightString(
+            landscape(A4)[0] - doc.rightMargin, 13, f"Page {doc.page}"
+        )
+        canvas.restoreState()
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=landscape(A4),
+        leftMargin=14 * mm,
+        rightMargin=14 * mm,
+        topMargin=12 * mm,
+        bottomMargin=16 * mm,
+        title=(
+            f"DOTSET Week {report.week_number} — {filter_label} — {scope_label}"
+        ),
+        author="DOTSET",
+        pageCompression=0,
+    )
+    story = [
+        Paragraph(
+            f"DOTSET — Week {report.week_number}: {escape(week_title)}", title_style
+        ),
+        Spacer(1, 3),
+        Paragraph(
+            f"{filter_label} · {scope_label} · Generated {generated}", sub_style
+        ),
+        Spacer(1, 8),
+        kpi_table,
+        Spacer(1, 10),
+        main_table,
+    ]
+    doc.build(story, onFirstPage=footer, onLaterPages=footer)
+    return buffer.getvalue()
+
+
+@router.get(
+    "/reports/weekly/{week_number}/pdf",
+    summary="Filtered weekly report as a landscape PDF",
+)
+def weekly_report_pdf(
+    week_number: int,
+    report_filter: str = Query("all", alias="filter"),
+    scope: str | None = Query(None),
+    user: User = Depends(_require_lead_or_admin),
+    db: Session = Depends(get_db),
+):
+    """Download the week's report as an Excel-style PDF for one filter.
+
+    ``scope=this_week`` inspects only Week N; ``scope=cumulative`` inspects
+    every task in Weeks 1..N. Omitting ``scope`` uses the spec default:
+    ``this_week`` for ``pending``/``completed_all``/``all`` and
+    ``cumulative`` for ``none_completed``.
+    """
+    from fastapi.responses import Response as FastResponse
+
+    if report_filter not in _REPORT_FILTERS:
+        raise HTTPException(
+            status_code=400,
+            detail="filter must be one of: " + ", ".join(_REPORT_FILTERS),
+        )
+
+    resolved_scope = (scope or _DEFAULT_SCOPE[report_filter]).strip()
+    if resolved_scope not in _REPORT_SCOPES:
+        raise HTTPException(
+            status_code=400,
+            detail="scope must be one of: " + ", ".join(_REPORT_SCOPES),
+        )
+
+    report = weekly_report(week_number, user, db)
+    pdf = _build_weekly_pdf(report, report_filter, resolved_scope)
+    return FastResponse(
+        content=pdf,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": (
+                f'attachment; filename="dotset-week-{week_number}-'
+                f'{report_filter}-{resolved_scope}.pdf"'
+            )
         },
     )
 

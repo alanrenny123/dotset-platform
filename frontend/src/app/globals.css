@@ -1,22 +1,42 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   DOTSET · "Physics Playground" design system (VibeFather template)
+   Warm paper canvas · near-black ink outlines · candy accents · sticker
+   motion (lift on hover, press on active) · hard offset shadows.
+   ========================================================================== */
+
 :root {
-  --background: #060911;
-  --surface: #0c1220;
-  --surface-2: #111a2e;
-  --border: #1c2740;
-  --foreground: #e6ecf8;
-  --muted: #8b98b8;
-  --accent: #6366f1;
-  --accent-2: #22d3ee;
-  --gold: #fbbf24;
-  --silver: #cbd5e1;
-  --bronze: #d97706;
-  --success: #34d399;
-  --danger: #f87171;
+  /* semantic tokens — light theme */
+  --background: #fbf6ec; /* paper */
+  --surface: #fffdf8; /* card */
+  --surface-2: #f3ead9; /* paper-deep */
+  --border: #d9cdb8; /* rule, slightly deepened so hairlines read on card */
+  --foreground: #1a1714; /* ink */
+  --muted: #5b544b; /* ink-soft */
+  --accent: #ff5a36; /* tomato */
+  --accent-2: #4d8dff; /* sky */
+  --gold: #ffc93c; /* butter */
+  --silver: #b9ae9b;
+  --bronze: #e0762f;
+  --success: #0f9d6e; /* mint, text-safe */
+  --danger: #e5484d;
+
+  /* raw design tokens consumed by the unlayered sticker classes below */
+  --paper: #fbf6ec;
+  --paper-deep: #f3ead9;
+  --card: #fffdf8;
+  --ink: #1a1714;
+  --ink-soft: #5b544b;
+  --rule: #e4d9c6;
+  --tomato: #ff5a36;
+  --butter: #ffc93c;
+  --mint: #34d399;
+  --grape: #a77bff;
 }
 
 @theme inline {
+  /* semantic */
   --color-background: var(--background);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
@@ -30,26 +50,116 @@
   --color-bronze: var(--bronze);
   --color-success: var(--success);
   --color-danger: var(--danger);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+
+  /* design-system tokens (usable as utilities: bg-paper, border-ink, …) */
+  --color-paper: #fbf6ec;
+  --color-paper-deep: #f3ead9;
+  --color-card: #fffdf8;
+  --color-ink: #1a1714;
+  --color-ink-soft: #5b544b;
+  --color-rule: #e4d9c6;
+  --color-tomato: #ff5a36;
+  --color-butter: #ffc93c;
+  --color-mint: #34d399;
+  --color-grape: #a77bff;
+  --color-tomato-tint: #ffe1d8;
+  --color-butter-tint: #fff1c7;
+  --color-mint-tint: #d5f6e9;
+  --color-sky-tint: #dce8ff;
+  --color-grape-tint: #ece3ff;
+
+  /* hard offset shadows */
+  --shadow-hard: 4px 4px 0 #1a1714;
+  --shadow-hard-md: 6px 6px 0 #1a1714;
+  --shadow-hard-lg: 8px 8px 0 #1a1714;
+
+  /* fonts (set in layout.tsx via next/font) */
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-bricolage);
+  --font-mono: var(--font-jetbrains);
+
+  /* ---------------------------------------------------------------------
+     Palette remap: the whole app was written against the old dark theme's
+     Tailwind scales. Remapping them here re-skins every utility in one
+     place while keeping class names intact:
+       indigo → tomato (primary) · cyan/sky → sky blue · violet → grape
+       emerald → mint · amber → butter · rose → crimson · orange → warm
+       slate → warm neutral. 200–400 are dark text shades (readable on
+       paper), 500–600 are candy fills for backgrounds/borders.
+     --------------------------------------------------------------------- */
+  --color-indigo-100: #ffe1d8;
+  --color-indigo-200: #c93a14;
+  --color-indigo-300: #d93f1a;
+  --color-indigo-400: #e5451f;
+  --color-indigo-500: #ff5a36;
+  --color-indigo-600: #d63a17;
+  --color-indigo-700: #b02d10;
+
+  --color-cyan-300: #7fa8ff;
+  --color-cyan-400: #3a78ef;
+  --color-cyan-500: #4d8dff;
+  --color-cyan-600: #2f6fe0;
+
+  --color-sky-300: #7fa8ff;
+  --color-sky-400: #2f6fe0;
+  --color-sky-500: #4d8dff;
+  --color-sky-600: #2f6fe0;
+
+  --color-violet-200: #5e33c4;
+  --color-violet-300: #7a45d6;
+  --color-violet-400: #a77bff;
+  --color-violet-500: #8e5be8;
+  --color-violet-600: #7a45d6;
+  --color-violet-700: #6233b8;
+
+  --color-emerald-200: #077152;
+  --color-emerald-300: #0c8c60;
+  --color-emerald-400: #0f9d6e;
+  --color-emerald-500: #34d399;
+  --color-emerald-600: #0b7a56;
+
+  --color-amber-200: #7a5400;
+  --color-amber-300: #9a6b00;
+  --color-amber-400: #a87400;
+  --color-amber-500: #ffc93c;
+  --color-amber-600: #c98f00;
+
+  --color-rose-200: #a8222d;
+  --color-rose-300: #c22f3a;
+  --color-rose-400: #d93a44;
+  --color-rose-500: #e5484d;
+  --color-rose-600: #b01f2a;
+
+  --color-orange-200: #8f3a0c;
+  --color-orange-300: #b34a12;
+  --color-orange-400: #e5631b;
+  --color-orange-500: #ff7a2f;
+  --color-orange-600: #d65512;
+
+  --color-slate-200: #ede4d4;
+  --color-slate-300: #5b544b;
+  --color-slate-400: #6b6255;
+  --color-slate-500: #4a443c;
+  --color-slate-600: #3a342d;
+  --color-slate-700: #2a251f;
+  --color-slate-800: #201c18;
+  --color-slate-900: #1a1714;
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  * {
+    border-color: var(--border);
+  }
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
-  background-image:
-    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(99, 102, 241, 0.18), transparent),
-    radial-gradient(ellipse 60% 40% at 90% 10%, rgba(34, 211, 238, 0.08), transparent);
-  background-attachment: fixed;
+  font-family: var(--font-figtree), system-ui, sans-serif;
 }
 
 /* --------------------------------------------------------------- utilities */
@@ -60,33 +170,174 @@ body {
  * Written as plain CSS: Tailwind parses `group-has-[data-active]:` into
  * `:is(data-active)` (a type selector that never matches), and unlayered
  * rules also beat Tailwind's layered text utilities on cascade.
+ * (Preserved from the original theme — do not revert to group-has-[…].)
  */
 .nav-link:has([data-active]) {
-  color: var(--foreground);
+  color: var(--ink);
+  font-weight: 700;
+}
+.nav-link:not(.nav-link--boxed):has([data-active])::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  height: 2.5px;
+  border-radius: 999px;
+  background: var(--tomato);
 }
 .nav-link--boxed:has([data-active]) {
-  background-color: rgba(99, 102, 241, 0.15);
+  background-color: rgba(255, 90, 54, 0.14);
+  border-radius: 0.5rem;
+}
+/* Keep ActiveMarker's [data-active] leaf for :has() detection, but hide its
+   decorative box — the active state is the underline (desktop) / pill (mobile). */
+.nav-link > [data-active] {
+  background: none;
+  border: 0;
+  box-shadow: none;
 }
 
+/* ---------------------------------------------------------- sticker system */
+
+/**
+ * Tactile "sticker" surfaces: 3px ink outline, chunky radius, hard offset
+ * shadow. Unlayered on purpose — these beat Tailwind's layered utilities
+ * (border-*, rounded-*, shadow-*) so one class restyles any card.
+ */
+.sticker-card {
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.sticker-panel {
+  border: 3px solid var(--ink);
+  border-radius: 24px;
+  box-shadow: 8px 8px 0 var(--ink);
+}
+
+/** Micro-interaction pair: hover lifts the sticker, active presses it down. */
+.sticker-lift {
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.sticker-lift:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 8px 8px 0 var(--ink);
+}
+.sticker-lift:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--ink);
+  transition-duration: 60ms;
+}
+
+/** Sticker buttons: pill, 3px ink outline, hard shadow, press feel. */
+.sticker-btn {
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 4px 4px 0 var(--ink);
+  transition:
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out,
+    background-color 120ms ease-out;
+}
+.sticker-btn:hover:not(:disabled) {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.sticker-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 0 0 0 var(--ink);
+  transition-duration: 60ms;
+}
+.sticker-btn:disabled {
+  opacity: 0.55;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+/**
+ * Playful resting tilts (Wobblebox testimonial cards): alternate -1deg / 1deg
+ * and straighten on hover. Uses the individual `rotate` property so it never
+ * fights `.sticker-lift`'s transform translate.
+ */
+.tilt-l {
+  rotate: -1deg;
+}
+.tilt-r {
+  rotate: 1deg;
+}
+.tilt-l,
+.tilt-r {
+  transition:
+    rotate 200ms ease-out,
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.tilt-l:hover,
+.tilt-r:hover {
+  rotate: 0deg;
+}
+
+/**
+ * Stronger, per-card tilts for the How-It-Works steps, matching the Wobblebox
+ * reference: -1.5deg / +1.2deg / -1.2deg, straightening on hover.
+ */
+.tilt-a {
+  rotate: -1.5deg;
+}
+.tilt-b {
+  rotate: 1.2deg;
+}
+.tilt-c {
+  rotate: -1.2deg;
+}
+.tilt-a,
+.tilt-b,
+.tilt-c {
+  transition:
+    rotate 220ms ease-out,
+    transform 120ms ease-out,
+    box-shadow 120ms ease-out;
+}
+.tilt-a:hover,
+.tilt-b:hover,
+.tilt-c:hover {
+  rotate: 0deg;
+}
+
+/** Mono eyebrow label above section headings. */
+.eyebrow {
+  font-family: var(--font-jetbrains), ui-monospace, monospace;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+/* ------------------------------------------------------- legacy helpers */
+
 .glass {
-  background: linear-gradient(160deg, rgba(17, 26, 46, 0.85), rgba(12, 18, 32, 0.9));
-  border: 1px solid var(--border);
+  background: rgba(255, 253, 248, 0.86);
+  border: 3px solid var(--ink);
   backdrop-filter: blur(12px);
+  box-shadow: 6px 6px 0 var(--ink);
+  border-radius: 24px;
 }
 
 .gradient-text {
-  background: linear-gradient(120deg, #a5b4fc 0%, #6366f1 35%, #22d3ee 75%, #67e8f9 100%);
+  background: linear-gradient(120deg, #ff5a36 0%, #a77bff 45%, #4d8dff 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
+/** Dot-grid canvas texture (arena + section accents). */
 .grid-bg {
-  background-image:
-    linear-gradient(rgba(99, 102, 241, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.06) 1px, transparent 1px);
-  background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 35%, black 40%, transparent 100%);
+  background-image: radial-gradient(rgba(26, 23, 20, 0.13) 1.2px, transparent 1.4px);
+  background-size: 22px 22px;
 }
 
 /* --------------------------------------------------------------- animation */
@@ -96,8 +347,8 @@ body {
   50% { transform: translateY(-14px); }
 }
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.35; }
-  50% { opacity: 0.9; }
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
 }
 @keyframes shimmer {
   0% { background-position: -420px 0; }
@@ -113,11 +364,68 @@ body {
 .animate-pulse-glow { animation: pulse-glow 3.5s ease-in-out infinite; }
 .animate-drift { animation: drift 18s ease-in-out infinite; }
 
+/* Small, tight loop for step badges and the champion medal. */
+@keyframes bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(-2deg);
+  }
+}
+.animate-bob { animation: bob 4.4s ease-in-out infinite; }
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Two identical copies inside the track → -50% loops seamlessly. */
+.marquee-track {
+  width: max-content;
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+.marquee-band:hover .marquee-track {
+  animation-play-state: paused;
+}
+
 .skeleton {
-  background: linear-gradient(90deg, var(--surface) 25%, var(--surface-2) 50%, var(--surface) 75%);
+  background: linear-gradient(90deg, #f3ead9 25%, #ede4d4 50%, #f3ead9 75%);
   background-size: 840px 100%;
   animation: shimmer 1.4s linear infinite;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+/* Reduced motion: no floaty loops, no marquee, no long transitions. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-pulse-glow,
+  .animate-drift,
+  .animate-bob,
+  .skeleton {
+    animation: none;
+  }
+  .marquee-track {
+    animation: none;
+  }
+  .tilt-l,
+  .tilt-r,
+  .tilt-a,
+  .tilt-b,
+  .tilt-c {
+    rotate: 0deg;
+    transition-duration: 0.01s;
+  }
+  .sticker-lift,
+  .sticker-btn {
+    transition-duration: 0.01s;
+  }
 }
 
 /* --------------------------------------------------------------- scrollbar */
@@ -125,10 +433,10 @@ body {
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--background); }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: #d9cdb8;
   border-radius: 8px;
   border: 2px solid var(--background);
 }
-::-webkit-scrollbar-thumb:hover { background: #2b3a5e; }
+::-webkit-scrollbar-thumb:hover { background: #c4b8a3; }
 
-::selection { background: rgba(99, 102, 241, 0.4); }
+::selection { background: rgba(255, 90, 54, 0.28); }

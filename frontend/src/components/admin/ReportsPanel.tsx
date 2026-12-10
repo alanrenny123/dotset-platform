@@ -14,6 +14,70 @@ import { ExpChart } from "@/components/Charts";
 /** Repo the cohort contributes to (spot-check PR links fall back to it). */
 const REPO_URL = "https://github.com/StartwithDot/DATA_ENGINEERING_SPRINT-1";
 
+/** Weekly PDF export filters — mirrors the backend `?filter=` values. */
+type ExportFilter = "all" | "pending" | "completed_all" | "none_completed";
+/** Scope picks Week N alone (`this_week`) or Weeks 1..N (`cumulative`). */
+type ExportScope = "this_week" | "cumulative";
+
+interface ExportOption {
+  key: ExportFilter;
+  label: string;
+  description: string;
+  /** Filters with a this-week / cumulative choice reveal these sub-options. */
+  scoped?: boolean;
+  defaultScope?: ExportScope;
+}
+
+const EXPORT_FILTERS: ExportOption[] = [
+  {
+    key: "all",
+    label: "All Students",
+    description: "Every enrolled student in the cohort.",
+  },
+  {
+    key: "pending",
+    label: "Students with Pending Tasks",
+    description: "At least one task still pending.",
+    scoped: true,
+    defaultScope: "this_week",
+  },
+  {
+    key: "completed_all",
+    label: "Students Who Completed All Tasks",
+    description: "Every task in the selected scope is done.",
+    scoped: true,
+    defaultScope: "this_week",
+  },
+  {
+    key: "none_completed",
+    label: "Students Who Haven't Completed Any Task",
+    description: "Zero completed tasks in the selected scope.",
+    scoped: true,
+    defaultScope: "cumulative",
+  },
+];
+
+/** Human label for a filter's scope pill (week numbers are dynamic). */
+function scopeLabel(
+  filter: ExportFilter,
+  scope: ExportScope,
+  weekNumber: number,
+): string {
+  if (filter === "none_completed") {
+    return scope === "this_week"
+      ? `This week only (0 tasks in Week ${weekNumber})`
+      : `All weeks up to Week ${weekNumber} (0 tasks across Weeks 1–${weekNumber})`;
+  }
+  if (filter === "completed_all") {
+    return scope === "this_week"
+      ? `This week only (Week ${weekNumber})`
+      : `All previous weeks + this week (Weeks 1–${weekNumber})`;
+  }
+  return scope === "this_week"
+    ? `This week only (Week ${weekNumber})`
+    : `Previous weeks + this week (Weeks 1–${weekNumber})`;
+}
+
 /** Feature 6 — spot-check status badges (backend computes the status). */
 const SPOT_META: Record<string, { label: string; cls: string }> = {
   pending: { label: "Pending", cls: "border-amber-500/40 bg-amber-500/10 text-amber-300" },
@@ -107,6 +171,22 @@ export default function ReportsPanel() {
   const [flaggingId, setFlaggingId] = useState<number | null>(null);
   const [flagNotes, setFlagNotes] = useState<Record<number, string>>({});
 
+  // Filtered weekly PDF export (Feature 2 report, one filter at a time).
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportWeek, setExportWeek] = useState(selectedWeek);
+  const [exportFilter, setExportFilter] = useState<ExportFilter>("all");
+  const [exportScope, setExportScope] = useState<ExportScope>("this_week");
+
+  // Close the export dialog with Escape.
+  useEffect(() => {
+    if (!exportOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExportOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [exportOpen]);
+
   // Weeks list (admin-only; the panel degrades quietly if it fails).
   useEffect(() => {
     browserFetch<AdminWeek[]>("/api/admin/weeks")
@@ -174,17 +254,33 @@ export default function ReportsPanel() {
       );
   }, []);
 
-  function exportStudents() {
-    const rows = students.map((s) => ({
-      roll_no: s.roll_no,
-      full_name: s.full_name,
-      exp_total: s.exp_total,
-      merged_pr_count: s.merged_pr_count,
-      completed_task_count: s.completed_task_count,
-      progress_percent: s.progress_percent,
-      last_merge_at: s.last_merge_at,
-    }));
-    download("dotset-students.csv", toCsv(rows));
+  /** Open the dialog on the week currently selected in the panel. */
+  function openExport() {
+    setExportWeek(selectedWeek);
+    setExportOpen(true);
+  }
+
+  /** Pick a filter and apply its spec default scope (none_completed = cumulative). */
+  function selectExportFilter(option: ExportOption) {
+    setExportFilter(option.key);
+    if (option.scoped) {
+      setExportScope(option.defaultScope ?? "this_week");
+    } else {
+      setExportScope("this_week");
+    }
+  }
+
+  /** Download the chosen week/filter/scope as a real PDF (backend sets the
+   *  Content-Disposition; the download attribute names the saved file). */
+  function downloadWeeklyPdf() {
+    const url = `/api/admin/reports/weekly/${exportWeek}/pdf?filter=${exportFilter}&scope=${exportScope}`;
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dotset-week-${exportWeek}-${exportFilter}-${exportScope}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setExportOpen(false);
   }
 
   function exportSummary() {
@@ -342,7 +438,7 @@ export default function ReportsPanel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Reports</h2>
+          <h2 className="font-display text-xl font-extrabold tracking-tight">Reports</h2>
           <p className="text-xs text-muted">
             Cohort performance exports for review meetings — all figures come from
             the same verified tables the leaderboard uses.
@@ -352,22 +448,22 @@ export default function ReportsPanel() {
           <button
             onClick={exportSummary}
             disabled={!summary}
-            className="rounded-lg border border-edge bg-surface px-4 py-2.5 text-sm text-muted transition hover:text-foreground disabled:opacity-50"
+            className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-50"
           >
             Export summary CSV
           </button>
           <button
-            onClick={exportStudents}
-            disabled={students.length === 0}
-            className="rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
+            onClick={openExport}
+            disabled={!report}
+            className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
           >
-            Export students CSV
+            Export Report (PDF)
           </button>
         </div>
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">
           {error}
         </div>
       )}
@@ -382,7 +478,7 @@ export default function ReportsPanel() {
             ["Verified completions", summary.completed_tasks],
             ["Awaiting verification", summary.open_verification_items],
           ].map(([label, value]) => (
-            <div key={String(label)} className="rounded-xl border border-edge bg-surface/50 px-4 py-3.5">
+            <div key={String(label)} className="rounded-2xl border-2 border-ink bg-card px-4 py-3.5">
               <div className="text-xl font-bold">{value}</div>
               <div className="text-[11px] uppercase tracking-wider text-muted">
                 {label}
@@ -392,8 +488,8 @@ export default function ReportsPanel() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-edge bg-surface/50 p-6">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+      <div className="sticker-card bg-card p-6">
+        <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
           Cohort EXP by week
         </h3>
         <div className="mt-4">
@@ -402,10 +498,10 @@ export default function ReportsPanel() {
       </div>
 
       {/* Feature 2 — week deadline editor + on-time/late report */}
-      <div className="rounded-2xl border border-edge bg-surface/50 p-6">
+      <div className="sticker-card bg-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
               Week deadlines &amp; punctuality
             </h3>
             <p className="mt-1 text-xs text-muted">
@@ -418,7 +514,7 @@ export default function ReportsPanel() {
             <select
               value={selectedWeek}
               onChange={(e) => setSelectedWeek(Number(e.target.value))}
-              className="rounded-lg border border-edge bg-surface px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             >
               {(weeks.length > 0 ? weeks : [{ week_number: 1, title: "Week 1", due_date: null }]).map(
                 (w) => (
@@ -431,7 +527,7 @@ export default function ReportsPanel() {
           </label>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-xl border border-edge bg-surface/60 p-4">
+        <div className="mt-4 flex flex-wrap items-end gap-3 rounded-2xl border-2 border-ink bg-card p-4">
           <div>
             <div className="text-[11px] uppercase tracking-wider text-muted">
               Current deadline
@@ -448,14 +544,14 @@ export default function ReportsPanel() {
               type="datetime-local"
               value={dueInput}
               onChange={(e) => setDueInput(e.target.value)}
-              className="rounded-lg border border-edge bg-surface px-3 py-2 font-mono text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              className="rounded-lg border-2 border-ink bg-card px-4 py-2 font-mono text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
             />
           </label>
           <button
             type="button"
             onClick={() => saveDeadline(dueInput || null)}
             disabled={saving || !dueInput}
-            className="rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
+            className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
           >
             {saving ? "Saving…" : "Set deadline"}
           </button>
@@ -463,7 +559,7 @@ export default function ReportsPanel() {
             type="button"
             onClick={() => saveDeadline(null)}
             disabled={saving || !currentDue}
-            className="rounded-lg border border-edge bg-surface px-4 py-2.5 text-sm text-muted transition hover:text-foreground disabled:opacity-50"
+            className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-50"
           >
             Clear
           </button>
@@ -477,16 +573,16 @@ export default function ReportsPanel() {
         </div>
 
         {viewReport && (
-          <div className="mt-4 overflow-x-auto">
-            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+          <>
+            <div className="mt-4 flex flex-wrap items-center gap-2 pb-1.5 pr-1 text-xs">
               <span className="font-semibold uppercase tracking-wider text-muted">
                 Week {viewReport.week_number} report
               </span>
               <span
-                className={`rounded-full border px-2.5 py-0.5 font-mono text-[11px] ${
+                className={`rounded-full border-2 border-ink px-2.5 py-0.5 font-mono text-[11px] ${
                   viewReport.due_date
-                    ? "border-orange-500/40 bg-orange-500/10 text-orange-300"
-                    : "border-edge text-muted"
+                    ? "bg-butter-tint text-ink"
+                    : "text-ink-soft"
                 }`}
               >
                 {viewReport.due_date
@@ -495,7 +591,7 @@ export default function ReportsPanel() {
               </span>
               {/* Feature 6 — frozen badge (UTC via format.ts) */}
               {snapshot && (
-                <span className="rounded-full border border-indigo-500/40 bg-indigo-500/10 px-2.5 py-0.5 font-mono text-[11px] text-indigo-300">
+                <span className="rounded-full border-2 border-ink bg-grape-tint px-2.5 py-0.5 font-mono text-[11px] text-ink">
                   Frozen at {formatDateTime(snapshot.frozen_at)}
                   {snapshot.frozen_by ? ` · ${snapshot.frozen_by}` : ""}
                 </span>
@@ -506,20 +602,20 @@ export default function ReportsPanel() {
                     type="button"
                     onClick={freezeWeek}
                     disabled={freezing}
-                    className="rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-[11px] font-semibold text-amber-300 transition hover:border-amber-400 hover:text-amber-200 disabled:opacity-50"
+                    className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
                   >
                     {freezing ? "Freezing…" : "Freeze Week Snapshot"}
                   </button>
                 ) : (
                   /* Feature 6 — Live / Frozen standings toggle */
-                  <div className="inline-flex overflow-hidden rounded-lg border border-edge">
+                  <div className="inline-flex overflow-hidden rounded-lg border-2 border-ink">
                     <button
                       type="button"
                       onClick={() => setSnapshotView("live")}
-                      className={`px-3 py-1.5 text-[11px] font-semibold transition ${
+                      className={`px-4 py-2 text-sm font-bold transition ${
                         snapshotView === "live"
-                          ? "bg-indigo-500/20 text-indigo-200"
-                          : "text-muted hover:text-foreground"
+                          ? "bg-butter text-ink"
+                          : "text-ink-soft hover:text-ink"
                       }`}
                     >
                       Live
@@ -527,10 +623,10 @@ export default function ReportsPanel() {
                     <button
                       type="button"
                       onClick={() => setSnapshotView("frozen")}
-                      className={`border-l border-edge px-3 py-1.5 text-[11px] font-semibold transition ${
+                      className={`border-l-[3px] border-ink px-4 py-2 text-sm font-bold transition ${
                         snapshotView === "frozen"
-                          ? "bg-indigo-500/20 text-indigo-200"
-                          : "text-muted hover:text-foreground"
+                          ? "bg-butter text-ink"
+                          : "text-ink-soft hover:text-ink"
                       }`}
                     >
                       Frozen
@@ -552,67 +648,69 @@ export default function ReportsPanel() {
                 rewrites this view.
               </p>
             )}
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-edge text-left text-[11px] uppercase tracking-wider text-muted">
-                  <th className="py-2 pr-3">Roll</th>
-                  <th className="py-2 pr-3">Name</th>
-                  <th className="py-2 pr-3">Completed</th>
-                  <th className="py-2 pr-3">On-Time</th>
-                  <th className="py-2 pr-3">Late</th>
-                  <th className="py-2 pr-3">Activity</th>
-                  <th className="py-2 pr-3 text-right">EXP</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-edge/60">
-                {viewReport.rows.map((r) => (
-                  <tr key={r.roll_no}>
-                    <td className="py-2 pr-3 font-mono font-semibold text-indigo-300">
-                      {r.roll_no}
-                    </td>
-                    <td className="max-w-[12rem] truncate py-2 pr-3">{r.full_name}</td>
-                    <td className="py-2 pr-3 font-mono text-muted">
-                      {r.completed_tasks}
-                    </td>
-                    <td className="py-2 pr-3 font-mono text-emerald-300">
-                      {r.on_time_count}
-                    </td>
-                    <td
-                      className={`py-2 pr-3 font-mono ${
-                        r.late_count > 0 ? "text-orange-300" : "text-muted"
-                      }`}
-                    >
-                      {r.late_count}
-                    </td>
-                    {/* Feature 3 — inactivity radar per student */}
-                    <td className="py-2 pr-3">
-                      <span
-                        className={`text-xs font-semibold ${
-                          ACTIVITY_META[r.activity_status]?.text ?? "text-muted"
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b-2 border-ink text-left text-[11px] uppercase tracking-wider text-muted">
+                    <th className="py-2 pr-3">Roll</th>
+                    <th className="py-2 pr-3">Name</th>
+                    <th className="py-2 pr-3">Completed</th>
+                    <th className="py-2 pr-3">On-Time</th>
+                    <th className="py-2 pr-3">Late</th>
+                    <th className="py-2 pr-3">Activity</th>
+                    <th className="py-2 pr-3 text-right">EXP</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-rule">
+                  {viewReport.rows.map((r) => (
+                    <tr key={r.roll_no}>
+                      <td className="py-2 pr-3 font-mono font-semibold text-indigo-300">
+                        {r.roll_no}
+                      </td>
+                      <td className="max-w-[12rem] truncate py-2 pr-3">{r.full_name}</td>
+                      <td className="py-2 pr-3 font-mono text-muted">
+                        {r.completed_tasks}
+                      </td>
+                      <td className="py-2 pr-3 font-mono text-emerald-300">
+                        {r.on_time_count}
+                      </td>
+                      <td
+                        className={`py-2 pr-3 font-mono ${
+                          r.late_count > 0 ? "text-orange-300" : "text-muted"
                         }`}
                       >
-                        {ACTIVITY_META[r.activity_status]?.label ?? r.activity_status}
-                      </span>
-                      <span className="ml-1.5 font-mono text-[10px] text-muted">
-                        {r.days_since_last_activity !== null
-                          ? `${r.days_since_last_activity}d`
-                          : "—"}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-3 text-right font-mono">{r.exp_earned}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        {r.late_count}
+                      </td>
+                      {/* Feature 3 — inactivity radar per student */}
+                      <td className="py-2 pr-3">
+                        <span
+                          className={`text-xs font-semibold ${
+                            ACTIVITY_META[r.activity_status]?.text ?? "text-muted"
+                          }`}
+                        >
+                          {ACTIVITY_META[r.activity_status]?.label ?? r.activity_status}
+                        </span>
+                        <span className="ml-1.5 font-mono text-[10px] text-muted">
+                          {r.days_since_last_activity !== null
+                            ? `${r.days_since_last_activity}d`
+                            : "—"}
+                        </span>
+                      </td>
+                      <td className="py-2 pr-3 text-right font-mono">{r.exp_earned}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {/* Feature 6 — random spot-check sampling */}
-      <div className="rounded-2xl border border-edge bg-surface/50 p-6">
+      <div className="sticker-card bg-card p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-muted">
+            <h3 className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-soft">
               Random spot-check sampling
             </h3>
             <p className="mt-1 text-xs text-muted">
@@ -625,7 +723,7 @@ export default function ReportsPanel() {
             type="button"
             onClick={sampleThree}
             disabled={sampling}
-            className="rounded-lg bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-2.5 text-sm font-semibold text-white transition disabled:opacity-50"
+            className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
           >
             {sampling ? "Sampling…" : "Sample 3 PRs"}
           </button>
@@ -638,18 +736,18 @@ export default function ReportsPanel() {
         )}
 
         {spotChecks.length === 0 ? (
-          <div className="mt-4 rounded-xl border border-edge bg-surface/60 px-4 py-8 text-center">
+          <div className="mt-4 rounded-2xl border-2 border-ink bg-card px-4 py-8 text-center">
             <p className="text-sm text-muted">No PRs sampled yet.</p>
             <p className="mt-1 text-xs text-muted/70">
               “Sample 3 PRs” draws a random batch for week {selectedWeek}.
             </p>
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-edge/60 rounded-xl border border-edge">
+          <ul className="mt-4 divide-y divide-rule rounded-xl border-2 border-ink">
             {spotChecks.map((sc) => {
               const meta = SPOT_META[sc.status] ?? {
                 label: sc.status,
-                cls: "border-edge text-muted",
+                cls: "border-ink text-ink-soft",
               };
               const note = flagNotes[sc.id] ?? "";
               return (
@@ -703,7 +801,7 @@ export default function ReportsPanel() {
                           type="button"
                           onClick={() => review(sc.id, "passed")}
                           disabled={reviewingId === sc.id}
-                          className="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-2 text-xs font-medium text-emerald-300 transition hover:border-emerald-400 hover:text-emerald-200 disabled:opacity-50"
+                          className="rounded-full border-2 border-ink bg-mint-tint px-4 py-2 text-sm font-bold text-ink transition hover:bg-mint disabled:opacity-50"
                         >
                           Pass
                         </button>
@@ -712,7 +810,7 @@ export default function ReportsPanel() {
                           onClick={() => setFlaggingId(flaggingId === sc.id ? null : sc.id)}
                           disabled={reviewingId === sc.id}
                           aria-expanded={flaggingId === sc.id}
-                          className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400 hover:text-rose-200 disabled:opacity-50"
+                          className="rounded-full border-2 border-ink bg-rose-500/10 px-4 py-2 text-sm font-bold text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50"
                         >
                           {flaggingId === sc.id ? "Cancel" : "Flag"}
                         </button>
@@ -722,7 +820,7 @@ export default function ReportsPanel() {
 
                   {/* Feature 6 — flagging requires an audited, non-blank note */}
                   {flaggingId === sc.id && (
-                    <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/5 p-4">
+                    <div className="mt-3 rounded-2xl border-2 border-rose-500 bg-rose-500/5 p-4">
                       <p className="text-xs font-semibold uppercase tracking-wider text-rose-300">
                         Flag PR #{sc.pr_number}
                       </p>
@@ -737,7 +835,7 @@ export default function ReportsPanel() {
                         }
                         rows={2}
                         placeholder="Required — what looks wrong with this PR?"
-                        className="mt-2 w-full rounded-xl border border-edge bg-surface-2/70 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500/60"
+                        className="mt-2 w-full rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-rose-500/60"
                       />
                       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                         <p className="text-[11px] text-muted">
@@ -750,7 +848,7 @@ export default function ReportsPanel() {
                             type="button"
                             onClick={() => setFlaggingId(null)}
                             disabled={reviewingId === sc.id}
-                            className="rounded-lg border border-edge px-3.5 py-2 text-xs font-medium text-muted transition hover:text-foreground disabled:opacity-50"
+                            className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-50"
                           >
                             Cancel
                           </button>
@@ -758,7 +856,7 @@ export default function ReportsPanel() {
                             type="button"
                             onClick={() => review(sc.id, "flagged", note.trim())}
                             disabled={reviewingId === sc.id || !note.trim()}
-                            className="rounded-lg bg-rose-600/80 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+                            className="sticker-btn bg-rose-500 px-4 py-2 text-sm font-bold text-paper disabled:opacity-50"
                           >
                             {reviewingId === sc.id ? "Flagging…" : "Confirm flag"}
                           </button>
@@ -773,11 +871,11 @@ export default function ReportsPanel() {
         )}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-edge bg-surface/50">
-        <div className="border-b border-edge bg-surface-2/50 px-5 py-3.5 text-sm font-semibold">
+      <div className="sticker-card overflow-hidden bg-card">
+        <div className="border-b-[3px] border-ink bg-paper-deep px-5 py-3.5 text-sm font-semibold">
           Student performance table
         </div>
-        <div className="divide-y divide-edge/70">
+        <div className="divide-y divide-rule">
           {students.map((s) => (
             <div
               key={s.roll_no}
@@ -800,6 +898,162 @@ export default function ReportsPanel() {
           ))}
         </div>
       </div>
+
+      {exportOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="export-pdf-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setExportOpen(false);
+          }}
+        >
+          <div className="sticker-card max-h-[90vh] w-full max-w-lg overflow-y-auto bg-card p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="eyebrow">Export report</p>
+                <h3
+                  id="export-pdf-title"
+                  className="mt-1 font-display text-2xl font-extrabold tracking-tight"
+                >
+                  Week {exportWeek} PDF
+                </h3>
+                <p className="mt-1 text-xs text-muted">
+                  {exportWeek === selectedWeek && report?.week_title
+                    ? `${report.week_title} · `
+                    : ""}
+                  landscape A4 · Excel-style grid
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setExportOpen(false)}
+                aria-label="Close export options"
+                className="rounded-lg border-2 border-ink px-2.5 py-1 text-sm font-bold text-ink-soft transition hover:text-ink"
+              >
+                ✕
+              </button>
+            </div>
+
+            <label className="mt-4 flex items-center justify-between gap-3 text-xs font-semibold text-muted">
+              Report week
+              <select
+                value={exportWeek}
+                onChange={(e) => setExportWeek(Number(e.target.value))}
+                className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+              >
+                {(weeks.length > 0
+                  ? weeks
+                  : Array.from({ length: 15 }, (_, i) => ({
+                      week_number: i + 1,
+                      title: `Week ${i + 1}`,
+                    }))
+                ).map((w) => (
+                  <option key={w.week_number} value={w.week_number}>
+                    Week {w.week_number} — {w.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <div className="mt-4 space-y-2">
+              {EXPORT_FILTERS.map((opt) => {
+                const active = exportFilter === opt.key;
+                return (
+                  <div key={opt.key}>
+                    <button
+                      type="button"
+                      onClick={() => selectExportFilter(opt)}
+                      aria-pressed={active}
+                      className={`flex w-full items-start gap-3 rounded-xl border-2 border-ink px-4 py-3 text-left transition ${
+                        active
+                          ? "bg-sky-tint"
+                          : "bg-card hover:bg-butter-tint/50"
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border-2 border-ink ${
+                          active ? "bg-butter" : "bg-card"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {active && (
+                          <span className="h-1.5 w-1.5 rounded-full bg-ink" />
+                        )}
+                      </span>
+                      <span>
+                        <span className="block text-sm font-bold text-ink">
+                          {opt.label}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-ink-soft">
+                          {opt.description}
+                        </span>
+                      </span>
+                    </button>
+
+                    {active && opt.scoped && (
+                      <div
+                        role="radiogroup"
+                        aria-label={`${opt.label} scope`}
+                        className="mt-2 ml-7 space-y-1.5"
+                      >
+                        {(["this_week", "cumulative"] as ExportScope[]).map(
+                          (sc) => {
+                            const scActive = exportScope === sc;
+                            return (
+                              <button
+                                key={sc}
+                                type="button"
+                                onClick={() => setExportScope(sc)}
+                                aria-pressed={scActive}
+                                className={`flex w-full items-center gap-2 rounded-lg border-2 border-ink px-3 py-2 text-left text-xs font-semibold transition ${
+                                  scActive
+                                    ? "bg-butter-tint text-ink"
+                                    : "bg-card text-ink-soft hover:text-ink"
+                                }`}
+                              >
+                                <span
+                                  className={`inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border-2 border-ink ${
+                                    scActive ? "bg-butter" : "bg-card"
+                                  }`}
+                                  aria-hidden="true"
+                                >
+                                  {scActive && (
+                                    <span className="h-1 w-1 rounded-full bg-ink" />
+                                  )}
+                                </span>
+                                {scopeLabel(opt.key, sc, exportWeek)}
+                              </button>
+                            );
+                          },
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setExportOpen(false)}
+                className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold text-muted transition hover:text-ink"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={downloadWeeklyPdf}
+                className="sticker-btn bg-butter px-5 py-2 text-sm font-bold text-ink"
+              >
+                Download PDF
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { browserFetch, type CurrentUser } from "@/lib/api";
+import { browserFetch, type CurrentUser, type PlatformSummary } from "@/lib/api";
 import SyncPanel from "@/components/admin/SyncPanel";
 import VerificationPanel from "@/components/admin/VerificationPanel";
 import StudentsPanel from "@/components/admin/StudentsPanel";
@@ -26,6 +26,7 @@ export default function AdminPage() {
   const [user, setUser] = useState<CurrentUser | null>(null);
   const [checking, setChecking] = useState(true);
   const [tab, setTab] = useState<TabKey>("sync");
+  const [pendingVerifications, setPendingVerifications] = useState(0);
 
   useEffect(() => {
     browserFetch<CurrentUser>("/api/auth/me")
@@ -39,6 +40,13 @@ export default function AdminPage() {
       .catch(() => router.replace("/login"))
       .finally(() => setChecking(false));
   }, [router]);
+
+  // Lightweight queue badge — surfaced on the Verification queue tab.
+  useEffect(() => {
+    browserFetch<PlatformSummary>("/api/summary")
+      .then((s) => setPendingVerifications(s.open_verification_items))
+      .catch(() => {});
+  }, []);
 
   async function logout() {
     await browserFetch("/api/auth/logout", { method: "POST" }).catch(() => {});
@@ -63,34 +71,40 @@ export default function AdminPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+          <p className="eyebrow">Admin console</p>
+          <h1 className="mt-2 font-display text-4xl font-extrabold leading-[1.04] tracking-tight sm:text-5xl">
             Operations console
           </h1>
-          <p className="mt-1.5 text-sm text-muted">
-            Signed in as <strong className="text-foreground">{user.email}</strong> ·{" "}
+          <p className="mt-1.5 text-sm text-ink-soft">
+            Signed in as <strong className="text-ink">{user.email}</strong> ·{" "}
             <span className="capitalize">{user.role}</span>
           </p>
         </div>
         <button
           onClick={logout}
-          className="rounded-lg border border-edge bg-surface px-4 py-2 text-sm text-muted transition hover:border-rose-500/40 hover:text-rose-300"
+          className="sticker-btn bg-card px-4 py-2 text-sm font-bold text-ink"
         >
           Sign out
         </button>
       </div>
 
-      <nav className="mt-7 flex flex-wrap gap-1.5 border-b border-edge pb-px">
+      <nav className="mt-7 flex flex-wrap gap-1.5 border-b-[3px] border-ink pb-px">
         {visibleTabs.map((t) => (
           <button
             key={t.key}
             onClick={() => setTab(t.key)}
-            className={`relative px-4 py-2.5 text-sm font-medium transition ${
-              tab === t.key ? "text-foreground" : "text-muted hover:text-foreground"
+            className={`relative px-4 py-2.5 text-sm font-semibold transition ${
+              tab === t.key ? "text-ink" : "text-ink-soft hover:text-ink"
             }`}
           >
             {t.label}
+            {t.key === "verification" && pendingVerifications > 0 && (
+              <span className="ml-1.5 inline-flex items-center rounded-full border-2 border-ink bg-butter px-1.5 py-0.5 font-mono text-[10px] font-bold leading-none text-ink">
+                {pendingVerifications}
+              </span>
+            )}
             {tab === t.key && (
-              <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-400" />
+              <span className="absolute inset-x-2 -bottom-px h-1 rounded-full bg-butter" />
             )}
           </button>
         ))}

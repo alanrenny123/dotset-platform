@@ -32,7 +32,7 @@ function tone(action: string): string {
   if (action.startsWith("correction.")) return "bg-emerald-500/15 text-emerald-400";
   if (action.startsWith("verification.")) return "bg-violet-500/15 text-violet-300";
   if (action.startsWith("sync")) return "bg-indigo-500/15 text-indigo-300";
-  return "bg-surface-2 text-muted";
+  return "bg-paper-deep text-ink-soft";
 }
 
 export default function AuditPanel() {
@@ -71,7 +71,7 @@ export default function AuditPanel() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Audit log</h2>
+          <h2 className="font-display text-xl font-extrabold tracking-tight">Audit log</h2>
           <p className="text-xs text-muted">
             Every privileged action — logins, syncs, mapping changes and queue
             resolutions — is recorded immutably.
@@ -80,7 +80,7 @@ export default function AuditPanel() {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value)}
-          className="rounded-xl border border-edge bg-surface px-4 py-2.5 text-sm outline-none focus:border-indigo-500/50"
+          className="rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/50"
         >
           <option value="">All actions</option>
           {actions.map((a) => (
@@ -92,19 +92,19 @@ export default function AuditPanel() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">
           {error}
         </div>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-edge bg-surface/50">
-        <div className="hidden grid-cols-[150px_180px_1fr_160px] gap-4 border-b border-edge bg-surface-2/60 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
+      <div className="sticker-card overflow-hidden bg-card">
+        <div className="hidden grid-cols-[150px_180px_1fr_160px] gap-4 border-b-[3px] border-ink bg-paper-deep px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
           <div>When</div>
           <div>Actor</div>
           <div>Action</div>
           <div>Detail</div>
         </div>
-        <div className="divide-y divide-edge/70">
+        <div className="divide-y divide-rule">
           {loading ? (
             Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="skeleton mx-5 my-3 h-12" />

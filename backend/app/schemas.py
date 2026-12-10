@@ -225,11 +225,27 @@ class StudentReportRow(BaseModel):
     # Feature 3 — inactivity radar (advisory, computed from existing rows).
     days_since_last_activity: int | None = None
     activity_status: str = "unmapped"
+    # Discord handle from the cohort tracker (report/PDF export only).
+    discord_username: str | None = None
+    # THIS week's task counts — the weekly PDF columns/filters use these,
+    # while total_tasks/completed_tasks above stay curriculum-wide.
+    week_total_tasks: int = 0
+    week_completed_tasks: int = 0
+    week_pending_tasks: int = 0
+    # Exact pending task IDs for the week (e.g. ["P0.1", "P0.4"]).
+    pending_task_ids: list[str] = []
+    # Weeks 1..N totals for the cumulative PDF export scope. The week_* fields
+    # above stay the single-week values used by this_week exports and reports.
+    cumulative_total_tasks: int = 0
+    cumulative_completed_tasks: int = 0
+    cumulative_pending_tasks: int = 0
+    cumulative_pending_task_ids: list[str] = []
 
 
 class WeeklyReport(BaseModel):
     cohort: str
     week_number: int
+    week_title: str | None = None
     total_students: int
     total_available_tasks: int
     students_with_at_least_one_task: int

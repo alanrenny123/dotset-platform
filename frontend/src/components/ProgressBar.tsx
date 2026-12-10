@@ -1,4 +1,4 @@
-/** Animated progress bar (task completion). */
+/** Animated progress bar (task completion) — candy gradient on paper track. */
 export default function ProgressBar({
   percent,
   className = "",
@@ -10,9 +10,11 @@ export default function ProgressBar({
 }) {
   const safe = Math.max(0, Math.min(100, percent));
   return (
-    <div className={`relative w-full overflow-hidden rounded-full bg-surface-2 ${height} ${className}`}>
+    <div
+      className={`relative w-full overflow-hidden rounded-full border border-ink/15 bg-paper-deep ${height} ${className}`}
+    >
       <div
-        className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-400 to-cyan-400 transition-[width] duration-700 ease-out"
+        className="h-full rounded-full bg-gradient-to-r from-tomato via-butter to-mint transition-[width] duration-700 ease-out"
         style={{ width: `${safe}%` }}
       />
     </div>

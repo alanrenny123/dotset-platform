@@ -25,7 +25,7 @@ export default function StreakBadge({ streak, size = "md" }: Props) {
   if (!active) {
     return (
       <span
-        className={`inline-flex items-center gap-1 rounded-full border border-edge bg-surface/60 font-medium text-muted ${sizing}`}
+        className={`inline-flex items-center gap-1 rounded-full border-2 border-ink/25 bg-paper-deep font-medium text-ink-soft ${sizing}`}
         title="No active streak — counted back from the current week; the run stops at the first incomplete week"
       >
         <span aria-hidden="true" className="opacity-50">
@@ -39,7 +39,7 @@ export default function StreakBadge({ streak, size = "md" }: Props) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/10 font-semibold text-amber-300 ${sizing}`}
+      className={`inline-flex items-center gap-1 rounded-full border-2 border-ink bg-butter font-semibold text-ink shadow-[1.5px_1.5px_0_#1a1714] ${sizing}`}
       title={`${streak} consecutive completed week(s) back from the current week`}
     >
       <span aria-hidden="true">🔥</span>

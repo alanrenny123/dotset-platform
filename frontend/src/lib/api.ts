@@ -323,11 +323,25 @@ export interface StudentReportRow {
   /** Feature 3 — inactivity radar (null = never any recorded activity). */
   days_since_last_activity: number | null;
   activity_status: ActivityStatus;
+  /** Discord handle from the cohort tracker (weekly report exports). */
+  discord_username: string | null;
+  /** THIS week's task counts (PDF columns + export filters). */
+  week_total_tasks: number;
+  week_completed_tasks: number;
+  week_pending_tasks: number;
+  /** Exact pending task IDs for the week (e.g. ["P0.1", "P0.4"]). */
+  pending_task_ids: string[];
+  /** Weeks 1..N totals for the cumulative PDF export scope. */
+  cumulative_total_tasks: number;
+  cumulative_completed_tasks: number;
+  cumulative_pending_tasks: number;
+  cumulative_pending_task_ids: string[];
 }
 
 export interface WeeklyReport {
   cohort: string;
   week_number: number;
+  week_title: string | null;
   total_students: number;
   total_available_tasks: number;
   students_with_at_least_one_task: number;

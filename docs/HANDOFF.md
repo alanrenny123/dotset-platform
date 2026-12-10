@@ -37,9 +37,9 @@ C:\Users\HP\Desktop\DOTSET\.venv\Scripts\python.exe -m uvicorn app.main:app --po
 cd C:\Users\HP\Desktop\DOTSET\frontend
 npm run dev
 
-# Tests (143 passing)
+# Tests (162 passing)
 cd C:\Users\HP\Desktop\DOTSET\backend
-..\.venv\Scripts\python.exe -m pytest tests/ -q     # 143 passed
+..\.venv\Scripts\python.exe -m pytest tests/ -q     # 162 passed
 
 # Frontend checks
 npx tsc --noEmit        # type check
@@ -162,9 +162,12 @@ read from existing rows: **zero extra GitHub calls**, §22), `POST /verification
 (`dismiss` | `add_task` | **`reject`** — `reject` requires a non-blank
 `reason`/`resolution_note` (400 blank, 422 absent), grants **0 tasks** and
 writes an audited `verification.reject` row, §22), `POST|GET /leaders`, `POST /corrections`,
-`GET /reports/weekly/{n}` + `/csv` (rows carry `on_time_count`/`late_count`,
+`GET /reports/weekly/{n}` + `/csv` + **`/pdf?filter=all|pending|completed_all|none_completed&scope=this_week|cumulative`**
+(landscape A4 ReportLab PDF; `this_week` uses Week N, `cumulative` covers Weeks 1..N;
+`completed_any` kept as a legacy alias; Discord handles, per-week/cumulative
+`pending_task_ids` and an Excel-style grid); rows carry `on_time_count`/`late_count`,
 §19, and `activity_status`/`days_since_last_activity` + `Activity,Days Idle`
-CSV columns, §20), **`POST /reports/weekly/{n}/freeze`** + **`GET
+CSV columns (§20), **`POST /reports/weekly/{n}/freeze`** + **`GET
 /reports/weekly/{n}/snapshot`** (§23 — immutable standings copy; 409 when
 already frozen; snapshot read is lead+admin, freeze is admin-only),
 **`POST /spot-checks/sample`** + **`GET /spot-checks`** + **`POST
@@ -179,17 +182,21 @@ lead+admin; all three audited), `GET /weeks` + `PUT /weeks/{n}/deadline` (§19, 
 
 | Route | Contents |
 |---|---|
-| `/` | Animated landing: scroll-reveal, count-up `/api/summary` stats, top-3 podium, EXP rules |
+| `/` | "Physics Playground" landing: framed 2D rigid-body arena hero (`PhysicsHeroArena` - draggable **DOTSET** blocks + fact chips, Shake/Reset, drop-in), count-up `/api/summary` stats, butter **marquee band**, top-3 podium cards (butter spotlight leader with grape `#1 Leader` pill, tilted cream runner-ups, PR/task/streak chips), EXP/Option-1 rules as a self-contained **RuleDeck** (foil booster pack tears open into a 3-card deck; swipe to flip/collect each rule card in 3D, collected cards land in an 8-slot binder, seal-the-pack reset), capability grid with six looping **`CapabilityVignette`** scenes |
 | `/leaderboard` | Overall/Weekly scope + week selector, rank medals, LEADER/CHASING/PODIUM badges |
 | `/students/[roll]` | Profile: rank badge, EXP counter, weekly EXP chart, PR history, task chips, **per-week done/pending grid (§10)**, format-compliance pill when `compliance_percent !== null` (§21) |
 | `/curriculum` | 15 weeks/44 groups/118 tasks, `?student=DE3` completion highlighting |
 | `/activity` | All PRs, merge-state filters, pagination |
 | `/login` | Admin sign-in → `/admin` |
-| `/admin` | 6 tabs: SyncPanel, VerificationPanel (**Inspect Evidence** drawer + **Reject Claim** with required reason & quick-reason chips, §22; task picker), StudentsPanel (**Activity Radar** strip + status filter pills + badges, §20; **Format Compliance Cutoff** set/clear + Compliance column, §21), LeadersPanel, ReportsPanel (week-deadline editor, On-Time/Late + Activity columns, CSV export, **Freeze Week Snapshot** button + **Live / Frozen** standings toggle with `Frozen at …` UTC badge, §23; **Random Spot-Check Sampling** section — `Sample 3 PRs`, per-PR status badges + Pass/Flag controls with required flag note, §23), AuditPanel |
+| `/admin` | 6 tabs: SyncPanel, VerificationPanel (**Inspect Evidence** drawer + **Reject Claim** with required reason & quick-reason chips, §22; task picker), StudentsPanel (**Activity Radar** strip + status filter pills + badges, §20; **Format Compliance Cutoff** set/clear + Compliance column, §21), LeadersPanel, ReportsPanel (week-deadline editor, On-Time/Late + Activity columns, **Export Report (PDF)** modal with in-modal week selector + this-week/cumulative scope pills (`all`, `pending`, `completed_all`, `none_completed`), CSV summary export, **Freeze Week Snapshot** button + **Live / Frozen** standings toggle with `Frozen at …` UTC badge, §23; **Random Spot-Check Sampling** section — `Sample 3 PRs`, per-PR status badges + Pass/Flag controls with required flag note, §23), AuditPanel |
 
-Components: `Navbar`, `Footer`, `Reveal`, `CountUp`, `ProgressBar`, `RankBadge`, `Skeleton`,
-`LeaderboardTable`, `Charts` (ExpChart/PrHistoryList), `ActiveMarker`.
+Components: `Navbar`, `Footer`, `Reveal`, `CountUp`, `ProgressBar`, `RankBadge`, `StreakBadge`,
+`PhysicsHeroArena` (client leaf, hand-rolled impulse solver — no physics lib),
+`CapabilityVignettes` (client leaf, Framer Motion loops, `prefers-reduced-motion` aware),
+`Skeleton`, `LeaderboardTable`, `WeeklyProgressGrid`, `Charts` (ExpChart/PrHistoryList), `ActiveMarker`.
 Libs: `src/lib/api.ts` (typed `serverFetch`), `src/lib/format.ts` (en-GB + UTC date helpers).
+Styling: `globals.css` holds the warm-paper sticker system (ink outlines, hard offset shadows,
+tomato/butter/mint/sky/grape accents, `@theme inline` palette remap of the old dark scales).
 
 ## 9. Next.js 16 / Tailwind 4 gotchas (already fixed — do not regress)
 
@@ -207,6 +214,28 @@ Libs: `src/lib/api.ts` (typed `serverFetch`), `src/lib/format.ts` (en-GB + UTC d
    layered utilities.
 6. `npx next build` must be validated after structural changes — last full run: exit 0,
    10/10 pages, all routes Static/Partial-Prerender.
+7. **Sticker system & cascade layers** — raw tokens (`--ink`, `--paper`, `--card`, `--rule`, …)
+   live in `:root`; `.sticker-card` / `.sticker-btn` / `.sticker-lift` / `.glass` are unlayered
+   on purpose so they beat Tailwind utilities. Keep `* { border-color: var(--border) }` inside
+   `@layer base` — unlayered it overrides every `border-ink` utility (borders silently go beige).
+   Fonts: `next/font/google` Bricolage Grotesque / Figtree / JetBrains Mono →
+   `--font-bricolage` / `--font-figtree` / `--font-jetbrains` (no CDN).
+8. **Homepage motion** — the butter marquee uses two identical copies in
+   `.marquee-track` (`translateX(0 → -50%)`, 40 s, pauses on `.marquee-band:hover`);
+   card tilts use the individual `rotate` property (`.tilt-l` / `.tilt-r`) so they
+   never fight `.sticker-lift`'s `transform`. The How-It-Works cards use the stronger
+   reference angles `.tilt-a` (-1.5°) / `.tilt-b` (+1.2°) / `.tilt-c` (-1.2°), an 8px
+   colored top band and a centered row of chunky mono stat pills under the heading.
+   The number badges and the champion rank medal use the small `animate-bob` loop
+   with staggered delays (there is no crown animation any more — the crown lives in
+   the static grape “#1 Leader” pill on the spotlight card).
+   The published-rules board (`RuleDeck`) starts as a sealed foil pack. Tearing
+   it opens a 3-card deck: face-down cards flip with drag-tracked 3D rotation
+   (tap or Enter also flips), and a face-up card swiped away flies off to the
+   binder. Mouse position drives the pack/card tilt and foil glare. All of that
+   is pointer-event driven (no libraries) and `prefers-reduced-motion` cuts the
+   tear, deal, flip and fly transitions to near-zero. Capability vignettes are
+   decorative (`aria-hidden`).
 
 ## 10. Latest feature (2026-12-05): per-week done/pending per student
 

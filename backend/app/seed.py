@@ -165,6 +165,7 @@ def seed_students(db: Session, cohort: Cohort) -> int:
         ).scalar_one_or_none()
 
         github = entry.get("github_username")
+        discord = entry.get("discord_username")
         if github:
             # A username already owned by another student must not collide.
             owner = db.execute(
@@ -187,6 +188,7 @@ def seed_students(db: Session, cohort: Cohort) -> int:
                 roll_no=roll_no,
                 full_name=entry["full_name"],
                 github_username=github,
+                discord_username=discord,
                 folder_path=f"students/{roll_no}",
                 enrollment_status=EnrollmentStatus.enrolled,
                 mapping_confidence=entry.get("confidence"),
@@ -201,6 +203,8 @@ def seed_students(db: Session, cohort: Cohort) -> int:
             student.mapping_evidence = entry.get("evidence")
             if github:
                 student.github_username = github
+            if discord:
+                student.discord_username = discord
             if not student.folder_path:
                 student.folder_path = f"students/{roll_no}"
 

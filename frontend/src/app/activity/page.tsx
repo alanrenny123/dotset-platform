@@ -48,9 +48,14 @@ async function Feed({
           { label: "Closed, not merged", value: data.counts.closed_unmerged, tone: "text-rose-400" },
           { label: "Total PRs", value: data.counts.total, tone: "text-foreground" },
         ].map((c) => (
-          <div key={c.label} className="rounded-xl border border-edge bg-surface/50 px-4 py-3.5">
-            <div className={`text-2xl font-bold ${c.tone}`}>{c.value}</div>
-            <div className="text-[11px] uppercase tracking-wider text-muted">{c.label}</div>
+          <div
+            key={c.label}
+            className="rounded-2xl border-2 border-ink bg-card px-4 py-3.5 shadow-[3px_3px_0_#1a1714]"
+          >
+            <div className={`text-2xl font-display font-extrabold ${c.tone}`}>{c.value}</div>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">
+              {c.label}
+            </div>
           </div>
         ))}
       </div>
@@ -63,10 +68,10 @@ async function Feed({
             <Link
               key={s.key}
               href={href(s.key, 1)}
-              className={`rounded-lg px-4 py-2 text-sm transition ${
+              className={`sticker-btn px-4 py-2 text-sm font-semibold transition ${
                 active
-                  ? "bg-indigo-500/20 text-indigo-300 ring-1 ring-indigo-500/40"
-                  : "border border-edge bg-surface text-muted hover:text-foreground"
+                  ? "bg-tomato text-ink"
+                  : "bg-card text-ink-soft"
               }`}
             >
               {s.label}
@@ -87,7 +92,7 @@ async function Feed({
           {page > 1 && (
             <Link
               href={href(status ?? "", page - 1)}
-              className="rounded-lg border border-edge bg-surface px-4 py-2 text-sm text-muted hover:text-foreground"
+              className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm text-muted hover:text-foreground"
             >
               ← Previous
             </Link>
@@ -98,7 +103,7 @@ async function Feed({
           {page < pageCount && (
             <Link
               href={href(status ?? "", page + 1)}
-              className="rounded-lg border border-edge bg-surface px-4 py-2 text-sm text-muted hover:text-foreground"
+              className="rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm text-muted hover:text-foreground"
             >
               Next →
             </Link>
@@ -113,7 +118,8 @@ export default function ActivityPage(props: PageProps<"/activity">) {
   return (
     <div className="mx-auto max-w-5xl px-4 py-14 sm:px-6">
       <div className="mb-9">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <p className="eyebrow">GitHub activity</p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
           GitHub activity
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">

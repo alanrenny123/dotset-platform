@@ -102,12 +102,12 @@ function EvidenceDrawer({
         type="button"
         aria-label="Close evidence"
         onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        className="absolute inset-0 bg-ink/60 backdrop-blur-sm"
       />
 
       {/* Panel */}
-      <div className="relative flex h-full w-full max-w-2xl flex-col border-l border-edge bg-background shadow-2xl">
-        <div className="flex items-start justify-between gap-4 border-b border-edge px-5 py-4">
+      <div className="relative flex h-full w-full max-w-2xl flex-col border-l-[3px] border-ink bg-card shadow-2xl">
+        <div className="flex items-start justify-between gap-4 border-b-2 border-ink px-5 py-4">
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-wider text-muted">
               Inspect evidence
@@ -120,7 +120,7 @@ function EvidenceDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border border-edge px-3 py-1.5 text-xs text-muted transition hover:border-rose-500/40 hover:text-rose-300"
+            className="shrink-0 rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:border-rose-500/40 hover:text-rose-300"
           >
             Close
           </button>
@@ -135,7 +135,7 @@ function EvidenceDrawer({
                   href={prUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg bg-indigo-600/80 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-500"
+                  className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink"
                 >
                   Open on GitHub ↗
                 </a>
@@ -202,7 +202,7 @@ function EvidenceDrawer({
                   <span
                     key={flag}
                     title={`Folder-ownership & PR sanity check: ${flag}`}
-                    className="rounded-md border border-rose-500/50 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-300"
+                    className="rounded-md border-2 border-ink bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-400"
                   >
                     {FLAG_LABEL[flag] ?? flag}
                   </span>
@@ -226,7 +226,7 @@ function EvidenceDrawer({
                   <span className="text-emerald-400">+{additions}</span>{" "}
                   <span className="text-rose-400">−{deletions}</span>
                 </p>
-                <ul className="divide-y divide-edge/60 rounded-xl border border-edge">
+                <ul className="divide-y divide-rule rounded-xl border-2 border-ink">
                   {item.changed_files.map((f) => (
                     <li
                       key={f.path}
@@ -252,7 +252,7 @@ function EvidenceDrawer({
               PR description
             </h4>
             {item.pr_body ? (
-              <pre className="whitespace-pre-wrap rounded-xl border border-edge bg-surface/60 px-3.5 py-3 font-sans text-xs leading-relaxed text-muted">
+              <pre className="whitespace-pre-wrap rounded-2xl border-2 border-ink bg-card px-3.5 py-3 font-sans text-xs leading-relaxed text-muted">
                 {item.pr_body}
               </pre>
             ) : (
@@ -268,7 +268,7 @@ function EvidenceDrawer({
             {item.commits.length === 0 ? (
               <p className="text-xs text-muted">No commit rows recorded for this PR.</p>
             ) : (
-              <ul className="divide-y divide-edge/60 rounded-xl border border-edge">
+              <ul className="divide-y divide-rule rounded-xl border-2 border-ink">
                 {item.commits.map((c: CommitEvidence) => (
                   <li key={c.sha} className="px-3 py-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
@@ -402,7 +402,7 @@ export default function VerificationPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-edge bg-surface/50 px-4 py-3 text-sm text-muted">
+      <div className="rounded-2xl border-2 border-ink bg-card px-4 py-3 text-sm text-muted">
         Ambiguous contributions are parked here. <strong className="text-foreground">Nothing
         is ever awarded automatically</strong> — resolve each item explicitly. Sanity flags
         (Outside Folder · Trivial Diff · Duplicate/Burst) are advisory: they never change
@@ -410,7 +410,7 @@ export default function VerificationPanel() {
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">
           {error}
         </div>
       )}
@@ -423,7 +423,7 @@ export default function VerificationPanel() {
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="e.g. Confirmed with student in Discord"
-          className="w-full max-w-xl rounded-xl border border-edge bg-surface-2/70 px-4 py-2.5 text-sm outline-none focus:border-indigo-500/60"
+          className="w-full max-w-xl rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/60"
         />
       </div>
 
@@ -434,7 +434,7 @@ export default function VerificationPanel() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-edge bg-surface/50 px-6 py-14 text-center">
+        <div className="sticker-card bg-card px-6 py-14 text-center">
           <div className="text-3xl">✓</div>
           <p className="mt-3 text-sm font-semibold">Verification queue is clear</p>
           <p className="mt-1 text-xs text-muted">
@@ -446,12 +446,12 @@ export default function VerificationPanel() {
           {items.map((item) => (
             <li
               key={item.id}
-              className="rounded-2xl border border-edge bg-surface/50 p-5 transition hover:border-amber-500/30"
+              className="sticker-card bg-card p-5 transition hover:border-amber-500/30"
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400">
+                    <span className="rounded-full border-2 border-ink bg-butter px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-ink">
                       {KIND_LABEL[item.kind] ?? item.kind}
                     </span>
                     {item.pr_number !== null && (
@@ -471,7 +471,7 @@ export default function VerificationPanel() {
                       <span
                         key={flag}
                         title={`Folder-ownership & PR sanity check: ${flag}`}
-                        className="rounded-md border border-rose-500/50 bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-300"
+                        className="rounded-md border-2 border-ink bg-rose-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-rose-400"
                       >
                         {FLAG_LABEL[flag] ?? flag}
                       </span>
@@ -502,7 +502,7 @@ export default function VerificationPanel() {
                         [item.id]: Number(e.target.value),
                       }))
                     }
-                    className="w-full max-w-[240px] rounded-lg border border-edge bg-surface-2/70 px-3 py-2 text-xs outline-none focus:border-indigo-500/60 md:w-auto"
+                    className="w-full max-w-[240px] rounded-lg border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-indigo-500/60 md:w-auto"
                   >
                     <option value="">Credit to task…</option>
                     {tasks.map((t) => (
@@ -515,7 +515,7 @@ export default function VerificationPanel() {
                     <button
                       onClick={() => setInspecting(item)}
                       disabled={resolving === item.id}
-                      className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 px-3.5 py-2 text-xs font-medium text-indigo-300 transition hover:border-indigo-400 hover:text-indigo-200 disabled:opacity-50"
+                      className="rounded-full border-2 border-ink bg-sky-tint px-4 py-2 text-sm font-bold text-ink transition hover:bg-card disabled:opacity-50"
                     >
                       Inspect Evidence
                     </button>
@@ -525,21 +525,21 @@ export default function VerificationPanel() {
                       }
                       disabled={resolving === item.id}
                       aria-expanded={rejecting === item.id}
-                      className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3.5 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400 hover:text-rose-200 disabled:opacity-50"
+                      className="rounded-full border-2 border-ink bg-rose-500/10 px-4 py-2 text-sm font-bold text-rose-400 transition hover:bg-rose-500/20 disabled:opacity-50"
                     >
                       {rejecting === item.id ? "Cancel" : "Reject Claim"}
                     </button>
                     <button
                       onClick={() => resolve(item.id, "dismiss")}
                       disabled={resolving === item.id}
-                      className="rounded-lg border border-edge px-3.5 py-2 text-xs font-medium text-muted transition hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
+                      className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:border-rose-500/40 hover:text-rose-300 disabled:opacity-50"
                     >
                       Dismiss
                     </button>
                     <button
                       onClick={() => resolve(item.id, "add_task", taskPick[item.id])}
                       disabled={resolving === item.id || !taskPick[item.id]}
-                      className="rounded-lg bg-emerald-600/80 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-emerald-500 disabled:opacity-50"
+                      className="sticker-btn bg-mint px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
                     >
                       {resolving === item.id ? "Working…" : "Credit task"}
                     </button>
@@ -549,7 +549,7 @@ export default function VerificationPanel() {
 
               {/* -- Feature 5: explicit rejection form ---------------------- */}
               {rejecting === item.id && (
-                <div className="mt-4 rounded-xl border border-rose-500/40 bg-rose-500/5 p-4">
+                <div className="mt-4 rounded-2xl border-2 border-rose-500 bg-rose-500/5 p-4">
                   <p className="text-xs font-semibold uppercase tracking-wider text-rose-300">
                     Reject this claim
                   </p>
@@ -570,8 +570,8 @@ export default function VerificationPanel() {
                           }
                           className={`rounded-full border px-3 py-1 text-[11px] font-medium transition ${
                             active
-                              ? "border-rose-400 bg-rose-500/20 text-rose-200"
-                              : "border-edge bg-surface-2/70 text-muted hover:border-rose-500/40 hover:text-rose-300"
+                              ? "border-ink bg-rose-500 text-paper"
+                              : "border-ink bg-card text-ink-soft hover:border-rose-500 hover:text-rose-400"
                           }`}
                         >
                           {chip}
@@ -588,7 +588,7 @@ export default function VerificationPanel() {
                     rows={2}
                     required
                     placeholder="Required — why is this claim invalid?"
-                    className="mt-3 w-full rounded-xl border border-edge bg-surface-2/70 px-3.5 py-2.5 text-sm outline-none focus:border-rose-500/60"
+                    className="mt-3 w-full rounded-xl border-2 border-ink bg-card px-4 py-2 text-sm font-bold outline-none focus:border-rose-500/60"
                   />
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
@@ -601,7 +601,7 @@ export default function VerificationPanel() {
                       <button
                         onClick={() => setRejecting(null)}
                         disabled={resolving === item.id}
-                        className="rounded-lg border border-edge px-3.5 py-2 text-xs font-medium text-muted transition hover:text-foreground disabled:opacity-50"
+                        className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-50"
                       >
                         Cancel
                       </button>
@@ -611,7 +611,7 @@ export default function VerificationPanel() {
                           resolving === item.id ||
                           (rejectReason[item.id] ?? "").trim().length === 0
                         }
-                        className="rounded-lg bg-rose-600/80 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-rose-500 disabled:opacity-50"
+                        className="sticker-btn bg-rose-500 px-4 py-2 text-sm font-bold text-paper disabled:opacity-50"
                       >
                         {resolving === item.id ? "Rejecting…" : "Confirm rejection"}
                       </button>

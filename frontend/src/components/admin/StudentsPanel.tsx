@@ -94,7 +94,7 @@ function ComplianceBadge({ s }: { s: AdminStudent }) {
   }
   if (s.grandfathered_prs > 0) {
     return (
-      <span className="inline-flex w-fit items-center rounded-full border border-slate-500/40 bg-slate-500/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+      <span className="inline-flex w-fit items-center rounded-full border-2 border-ink bg-paper-deep px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-ink-soft">
         Grandfathered
       </span>
     );
@@ -192,14 +192,14 @@ export default function StudentsPanel() {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-edge bg-surface/50 px-4 py-3 text-sm text-muted">
+      <div className="rounded-2xl border-2 border-ink bg-card px-4 py-3 text-sm text-muted">
         Map GitHub usernames to students. A username can belong to only one student;
         every change is written to the audit log and re-attaches that author&apos;s
         existing pull requests.
       </div>
 
       {error && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+        <div className="rounded-2xl border-2 border-rose-500 bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">
           {error}
         </div>
       )}
@@ -211,7 +211,7 @@ export default function StudentsPanel() {
             {RADAR_ORDER.map((status) => (
               <div
                 key={status}
-                className="rounded-xl border border-edge bg-surface/50 px-4 py-3"
+                className="rounded-2xl border-2 border-ink bg-card px-4 py-3"
               >
                 <div className="flex items-center gap-2">
                   <span
@@ -237,7 +237,7 @@ export default function StudentsPanel() {
 
       {/* Feature 4 — format compliance cutoff */}
       {data && (
-        <div className="rounded-xl border border-edge bg-surface/50 px-4 py-3">
+        <div className="rounded-2xl border-2 border-ink bg-card px-4 py-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <div className="text-[11px] uppercase tracking-wider text-muted">
@@ -267,13 +267,13 @@ export default function StudentsPanel() {
                   setCutoffInput(e.target.value);
                   setCutoffMsg(null);
                 }}
-                className="rounded-lg border border-edge bg-surface-2/70 px-3 py-2 font-mono text-xs outline-none focus:border-indigo-500/60"
+                className="rounded-lg border-2 border-ink bg-card px-4 py-2 font-mono text-sm font-bold outline-none focus:border-indigo-500/60"
               />
               <button
                 type="button"
                 onClick={() => saveCutoff(cutoffInput || null)}
                 disabled={cutoffSaving}
-                className="rounded-lg bg-indigo-600/80 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+                className="sticker-btn bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
               >
                 {cutoffSaving ? "Saving…" : "Set cutoff"}
               </button>
@@ -281,7 +281,7 @@ export default function StudentsPanel() {
                 type="button"
                 onClick={() => saveCutoff(null)}
                 disabled={cutoffSaving || !data.compliance_cutoff_at}
-                className="rounded-lg border border-edge px-3 py-2 text-xs font-semibold text-muted transition hover:text-foreground disabled:opacity-40"
+                className="rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-muted transition hover:text-foreground disabled:opacity-40"
               >
                 Clear
               </button>
@@ -305,7 +305,7 @@ export default function StudentsPanel() {
       )}
 
       {data && data.unmapped_github_accounts.length > 0 && (
-        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-300">
+        <div className="rounded-2xl border-2 border-ink bg-butter-tint px-4 py-3 text-sm text-ink">
           <strong>Unmapped contributors with merged PRs:</strong>{" "}
           {data.unmapped_github_accounts.map((u) => `@${u}`).join(", ")} — their work is
           parked in the verification queue until mapped.
@@ -324,10 +324,10 @@ export default function StudentsPanel() {
               type="button"
               onClick={() => setFilter(f.key)}
               aria-pressed={active}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 ${
+              className={`rounded-full border-2 border-ink px-4 py-2 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/50 ${
                 active
-                  ? "border-indigo-500/60 bg-indigo-500/15 text-indigo-200"
-                  : "border-edge bg-surface/60 text-muted hover:text-foreground"
+                  ? "bg-sky-tint text-ink"
+                  : "bg-card text-ink-soft hover:text-ink"
               }`}
             >
               {f.label}{" "}
@@ -337,8 +337,8 @@ export default function StudentsPanel() {
         })}
       </div>
 
-      <div className="overflow-hidden rounded-2xl border border-edge bg-surface/50">
-        <div className="hidden grid-cols-[80px_1fr_210px_175px_110px_80px_70px] gap-4 border-b border-edge bg-surface-2/60 px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
+      <div className="sticker-card overflow-hidden bg-card">
+        <div className="hidden grid-cols-[80px_1fr_210px_175px_110px_80px_70px] gap-4 border-b-[3px] border-ink bg-paper-deep px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-muted md:grid">
           <div>Roll</div>
           <div>Name</div>
           <div>GitHub username</div>
@@ -348,7 +348,7 @@ export default function StudentsPanel() {
           <div className="text-right">Rank</div>
         </div>
 
-        <div className="divide-y divide-edge/70">
+        <div className="divide-y divide-rule">
           {visible.map((s) => (
             <div
               key={s.id}
@@ -371,12 +371,12 @@ export default function StudentsPanel() {
                     setDrafts((d) => ({ ...d, [s.id]: e.target.value }))
                   }
                   placeholder="unmapped"
-                  className="w-full rounded-lg border border-edge bg-surface-2/70 px-3 py-2 font-mono text-xs outline-none focus:border-indigo-500/60"
+                  className="w-full rounded-lg border-2 border-ink bg-card px-4 py-2 font-mono text-sm font-bold outline-none focus:border-indigo-500/60"
                 />
                 <button
                   onClick={() => save(s)}
                   disabled={saving === s.id}
-                  className="shrink-0 rounded-lg bg-indigo-600/80 px-3 text-xs font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
+                  className="sticker-btn shrink-0 bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
                 >
                   {saving === s.id ? "…" : "Set"}
                 </button>

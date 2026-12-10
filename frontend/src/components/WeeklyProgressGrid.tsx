@@ -15,10 +15,28 @@ function statusOf(w: WeekProgress): Status {
   return "in-progress";
 }
 
-const STATUS_META: Record<Status, { label: string; dot: string; text: string }> = {
-  "all-done": { label: "All done", dot: "bg-emerald-400", text: "text-emerald-400" },
-  "in-progress": { label: "In progress", dot: "bg-amber-400", text: "text-amber-400" },
-  "not-started": { label: "Not started", dot: "bg-slate-500", text: "text-muted" },
+const STATUS_META: Record<
+  Status,
+  { label: string; dot: string; text: string; badge: string }
+> = {
+  "all-done": {
+    label: "All done",
+    dot: "bg-emerald-500",
+    text: "text-emerald-300",
+    badge: "bg-mint-tint",
+  },
+  "in-progress": {
+    label: "In progress",
+    dot: "bg-ink",
+    text: "text-ink",
+    badge: "bg-butter",
+  },
+  "not-started": {
+    label: "Not started",
+    dot: "bg-slate-400",
+    text: "text-ink-soft",
+    badge: "bg-paper-deep",
+  },
 };
 
 /** One task row inside the expanded week detail. */
@@ -26,45 +44,43 @@ function TaskRow({ task, tone }: { task: WeekTask; tone: "pending" | "done" }) {
   const done = tone === "done";
   return (
     <li
-      className={`flex items-start gap-3 rounded-lg border px-3 py-2.5 ${
-        done
-          ? "border-emerald-500/20 bg-emerald-500/[0.06]"
-          : "border-amber-500/25 bg-amber-500/[0.07]"
+      className={`flex items-start gap-3 rounded-xl border-2 border-ink/15 px-3 py-2.5 ${
+        done ? "bg-mint-tint" : "bg-butter-tint"
       }`}
     >
       <span
         aria-hidden="true"
-        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-[11px] font-bold ${
-          done ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"
+        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 border-ink text-[11px] font-extrabold text-ink ${
+          done ? "bg-mint" : "bg-butter"
         }`}
       >
         {done ? "✓" : "!"}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <code className="font-mono text-xs font-semibold text-foreground">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <code className="rounded border border-ink/20 bg-card px-1.5 py-0.5 font-mono text-[10px] font-bold text-ink">
             {task.task_id}
           </code>
           {task.is_milestone && (
-            <span className="rounded border border-violet-500/40 bg-violet-500/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-violet-300">
+            <span className="rounded-full border border-ink/20 bg-grape-tint px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-ink">
               milestone
             </span>
           )}
           {/* Feature 2 — punctuality badges (only when the week has a deadline). */}
           {done && task.timeliness === "on_time" && (
-            <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-emerald-300">
+            <span className="rounded-full border border-ink/20 bg-card px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-emerald-300">
               on-time
             </span>
           )}
           {done && task.timeliness === "late" && (
-            <span className="rounded border border-orange-500/50 bg-orange-500/15 px-1.5 py-0.5 text-[9px] font-medium uppercase tracking-wider text-orange-300">
+            <span className="rounded-full border border-ink/20 bg-card px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-orange-300">
               late
             </span>
           )}
         </div>
-        <p className="mt-0.5 text-sm leading-snug text-muted">{task.name}</p>
+        <p className="mt-1 text-sm leading-snug text-ink-soft">{task.name}</p>
         {done && task.completed_at && (
-          <p className="mt-0.5 font-mono text-[10px] text-muted">
+          <p className="mt-0.5 font-mono text-[10px] text-ink-soft">
             {task.timeliness === "late" ? "Completed late" : "Completed"}{" "}
             {formatDateTime(task.completed_at)}
           </p>
@@ -110,21 +126,21 @@ export default function WeeklyProgressGrid({
   const toggle = (n: number) => setOpenWeek((cur) => (cur === n ? null : n));
 
   return (
-    <section className="mt-8 rounded-2xl border border-edge bg-surface/50 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <section className="sticker-card mt-8 bg-card p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted">
+          <h2 className="font-display text-xl font-extrabold tracking-tight text-ink">
             Weekly task status
           </h2>
           <StreakBadge streak={streak} size="sm" />
         </div>
-        <span className="text-xs text-muted">
-          <span className="font-mono text-emerald-400">{totalCompleted}</span> done ·{" "}
-          <span className="font-mono text-amber-400">{totalPending}</span> pending overall
+        <span className="inline-flex items-center gap-1 rounded-full border-2 border-ink bg-paper-deep px-3 py-1 font-mono text-[11px] font-bold text-ink-soft">
+          <span className="text-emerald-300">{totalCompleted}</span> done ·{" "}
+          <span className="text-amber-300">{totalPending}</span> pending
         </span>
       </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {weeks.map((w) => {
           const status = statusOf(w);
           const meta = STATUS_META[status];
@@ -136,33 +152,31 @@ export default function WeeklyProgressGrid({
               onClick={() => toggle(w.week_number)}
               aria-expanded={isOpen}
               aria-controls="week-detail-panel"
-              className={`group rounded-xl border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60 ${
-                isOpen
-                  ? "border-indigo-500/60 bg-indigo-500/10 ring-1 ring-indigo-500/40"
-                  : "border-edge bg-surface/60 hover:border-indigo-500/40 hover:bg-surface"
+              className={`sticker-card sticker-lift group p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tomato/60 ${
+                isOpen ? "bg-butter-tint" : "bg-card hover:bg-butter-tint/40"
               }`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-semibold text-foreground">
+                <span className="font-display text-base font-extrabold text-ink">
                   Week {w.week_number}
                 </span>
-                <span className="font-mono text-xs text-muted">
+                <span className="font-mono text-xs font-bold text-ink-soft">
                   {w.completed}/{w.total}
                 </span>
               </div>
-              <div className="mt-0.5 truncate text-xs text-muted" title={w.title}>
+              <div className="mt-0.5 truncate text-xs text-ink-soft" title={w.title}>
                 {w.title}
               </div>
               {/* Feature 2 — deadline line renders only when one is set. */}
               {w.due_date && (
-                <div className="mt-1 truncate text-[10px] uppercase tracking-wider text-orange-300/90">
+                <div className="mt-1.5 inline-flex max-w-full items-center gap-1 truncate rounded-full border border-ink/20 bg-paper px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.06em] text-orange-300">
                   ⏱ due {formatDateTime(w.due_date)}
                 </div>
               )}
 
-              <div className="mt-3 flex items-center justify-between text-xs">
-                <span className="text-emerald-400">{w.completed} done</span>
-                <span className={w.pending > 0 ? "text-amber-400" : "text-muted"}>
+              <div className="mt-3 flex items-center justify-between text-xs font-semibold">
+                <span className="text-emerald-300">{w.completed} done</span>
+                <span className={w.pending > 0 ? "text-amber-300" : "text-ink-soft"}>
                   {w.pending} pending
                 </span>
               </div>
@@ -170,12 +184,14 @@ export default function WeeklyProgressGrid({
                 <ProgressBar percent={w.percent} height="h-1.5" />
               </div>
 
-              <div className="mt-2.5 flex items-center justify-between">
-                <span className={`flex items-center gap-1.5 text-[10px] uppercase tracking-widest ${meta.text}`}>
+              <div className="mt-3 flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full border border-ink/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] ${meta.badge} ${meta.text}`}
+                >
                   <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
                   {meta.label}
                 </span>
-                <span className="text-[10px] text-muted transition group-hover:text-foreground">
+                <span className="font-mono text-[10px] font-semibold text-ink-soft transition group-hover:text-ink">
                   {isOpen ? "Hide ✕" : "Tasks ▾"}
                 </span>
               </div>
@@ -196,31 +212,31 @@ export default function WeeklyProgressGrid({
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
+            className="overflow-hidden px-1.5 pb-2"
           >
-            <div className="mt-5 rounded-xl border border-indigo-500/30 bg-surface/70 p-5">
+            <div className="mt-5 rounded-[22px] border-[3px] border-ink bg-paper-deep/65 p-5 shadow-[4px_4px_0_#1a1714]">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <h3 className="text-sm font-semibold text-foreground">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-display text-base font-extrabold tracking-tight text-ink">
                     Week {selected.week_number} — {selected.title}
                   </h3>
-                  <span className="rounded-full border border-edge px-2.5 py-0.5 font-mono text-[11px] text-muted">
+                  <span className="rounded-full border-2 border-ink bg-card px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink">
                     {selected.completed}/{selected.total} done · {selected.pending} pending
                   </span>
                   {/* Feature 2 — deadline + punctuality summary (hidden when
                       the week has no due_date: no deadline, no verdict). */}
                   {selected.due_date && (
-                    <span className="rounded-full border border-orange-500/40 bg-orange-500/10 px-2.5 py-0.5 font-mono text-[11px] text-orange-300">
-                      due {formatDateTime(selected.due_date)}
+                    <span className="rounded-full border border-ink/20 bg-butter-tint px-2.5 py-0.5 font-mono text-[11px] font-bold text-ink">
+                      ⏱ due {formatDateTime(selected.due_date)}
                     </span>
                   )}
                   {selected.due_date && (
-                    <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 font-mono text-[11px] text-emerald-300">
+                    <span className="rounded-full border border-ink/20 bg-mint-tint px-2.5 py-0.5 font-mono text-[11px] font-bold text-emerald-300">
                       {selected.on_time} on-time
                     </span>
                   )}
                   {selected.due_date && selected.late > 0 && (
-                    <span className="rounded-full border border-orange-500/50 bg-orange-500/15 px-2.5 py-0.5 font-mono text-[11px] text-orange-300">
+                    <span className="rounded-full border border-ink/20 bg-tomato-tint px-2.5 py-0.5 font-mono text-[11px] font-bold text-orange-300">
                       {selected.late} late
                     </span>
                   )}
@@ -229,7 +245,7 @@ export default function WeeklyProgressGrid({
                   type="button"
                   onClick={() => setOpenWeek(null)}
                   aria-label="Close week detail"
-                  className="rounded-lg border border-edge px-2.5 py-1 text-xs text-muted transition hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/60"
+                  className="sticker-btn bg-card px-3 py-1.5 text-xs font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tomato/60"
                 >
                   Close ✕
                 </button>
@@ -237,12 +253,12 @@ export default function WeeklyProgressGrid({
 
               {/* Pending FIRST — what the student still needs to finish */}
               <div className="mt-5">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-amber-400">
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-400" />
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-amber-300">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-amber-500" />
                   Pending tasks ({selected.pending})
                 </div>
                 {selected.pending === 0 ? (
-                  <p className="mt-2 rounded-lg border border-emerald-500/25 bg-emerald-500/[0.07] px-3 py-2.5 text-sm text-emerald-300">
+                  <p className="mt-2 rounded-xl border-2 border-ink/15 bg-mint-tint px-3 py-2.5 text-sm font-medium text-ink">
                     🎉 Nothing pending — every task in this week is complete.
                   </p>
                 ) : (
@@ -258,12 +274,12 @@ export default function WeeklyProgressGrid({
 
               {/* Completed */}
               <div className="mt-5">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-emerald-400">
-                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-400" />
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-emerald-300">
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full bg-emerald-500" />
                   Completed tasks ({selected.completed})
                 </div>
                 {selected.completed === 0 ? (
-                  <p className="mt-2 rounded-lg border border-edge bg-surface/60 px-3 py-2.5 text-sm text-muted">
+                  <p className="mt-2 rounded-xl border-2 border-dashed border-ink/25 bg-card px-3 py-2.5 text-sm text-ink-soft">
                     No verified completions yet for this week — tasks are credited
                     when a merged pull request declares them.
                   </p>

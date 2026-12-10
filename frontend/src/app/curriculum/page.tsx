@@ -26,7 +26,7 @@ async function Curriculum({
           curriculum
         </p>
         {student && (
-          <span className="rounded-full border border-indigo-500/40 bg-indigo-500/10 px-3 py-1 text-xs text-indigo-300">
+          <span className="rounded-full border-2 border-ink bg-tomato-tint px-3 py-1 text-xs font-semibold text-ink">
             Showing completion for {student.toUpperCase()}
           </span>
         )}
@@ -35,11 +35,11 @@ async function Curriculum({
       {data.weeks.map((week) => (
         <section
           key={week.week_number}
-          className="overflow-hidden rounded-2xl border border-edge bg-surface/50"
+          className="sticker-card overflow-hidden bg-card"
         >
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b border-edge bg-surface-2/50 px-5 py-4">
+          <header className="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-ink bg-paper-deep px-5 py-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500/30 to-cyan-500/30 text-sm font-bold text-indigo-300 ring-1 ring-indigo-500/30">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg border-2 border-ink bg-butter text-sm font-bold text-ink shadow-[2px_2px_0_#1a1714]">
                 {week.week_number}
               </span>
               <div>
@@ -66,13 +66,13 @@ async function Curriculum({
             )}
           </header>
 
-          <div className="grid gap-px bg-edge/50 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-px bg-rule sm:grid-cols-2 lg:grid-cols-3">
             {week.groups.map((group) => (
-              <div key={group.name} className="bg-surface/60 p-5">
+              <div key={group.name} className="bg-card p-5">
                 <div className="flex items-center gap-2">
                   <h3 className="text-sm font-semibold">{group.name}</h3>
                   {group.is_milestone && (
-                    <span className="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                    <span className="rounded-full border-2 border-ink bg-butter px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink">
                       milestone
                     </span>
                   )}
@@ -111,7 +111,10 @@ export default function CurriculumPage(props: PageProps<"/curriculum">) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6">
       <div className="mb-9">
-        <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">Curriculum</h1>
+        <p className="eyebrow">Curriculum</p>
+        <h1 className="mt-3 font-display text-4xl font-extrabold tracking-tight sm:text-5xl">
+          Curriculum
+        </h1>
         <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
           Extracted verbatim from the official repository —{" "}
           <strong className="text-foreground">15 weeks, 44 groups, 118 tasks</strong>.

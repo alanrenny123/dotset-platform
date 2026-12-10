@@ -32,23 +32,22 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-[70vh] items-center justify-center overflow-hidden px-4 py-16">
-      <div className="pointer-events-none absolute -top-24 left-1/3 h-72 w-72 rounded-full bg-indigo-600/20 blur-[100px]" />
       <div className="grid-bg pointer-events-none absolute inset-0" />
 
-      <div className="glass relative w-full max-w-md rounded-3xl p-8">
+      <div className="glass relative w-full max-w-md p-8">
         <div className="mb-7 text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-400 text-lg font-bold text-white shadow-[0_0_28px_rgba(99,102,241,0.5)]">
+          <span className="mx-auto flex h-14 w-14 rotate-[-8deg] items-center justify-center rounded-xl border-[3px] border-ink bg-tomato font-display text-xl font-extrabold text-ink shadow-[4px_4px_0_#1a1714]">
             D
           </span>
-          <h1 className="mt-4 text-xl font-bold">Administrator sign in</h1>
-          <p className="mt-1.5 text-sm text-muted">
+          <h1 className="mt-5 font-display text-xl font-extrabold">Administrator sign in</h1>
+          <p className="mt-1.5 text-sm text-ink-soft">
             Review leads and core admins only
           </p>
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div>
-            <label htmlFor="email" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted">
+            <label htmlFor="email" className="mb-1.5 block font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-ink-soft">
               Email
             </label>
             <input
@@ -58,13 +57,13 @@ export default function LoginPage() {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-edge bg-surface-2/70 px-4 py-3 text-sm outline-none transition focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-full border-[3px] border-ink bg-card px-4 py-3 text-sm text-ink outline-none transition focus:bg-butter-tint"
               placeholder="admin@dotset.local"
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted">
+            <label htmlFor="password" className="mb-1.5 block font-mono text-[13px] font-medium uppercase tracking-[0.08em] text-ink-soft">
               Password
             </label>
             <input
@@ -74,13 +73,13 @@ export default function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-edge bg-surface-2/70 px-4 py-3 text-sm outline-none transition focus:border-indigo-500/60 focus:ring-2 focus:ring-indigo-500/20"
+              className="w-full rounded-full border-[3px] border-ink bg-card px-4 py-3 text-sm text-ink outline-none transition focus:bg-butter-tint"
               placeholder="••••••••••••"
             />
           </div>
 
           {error && (
-            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+            <div className="rounded-2xl border-2 border-ink bg-rose-500/15 px-4 py-3 text-sm font-medium text-rose-300">
               {error}
             </div>
           )}
@@ -88,13 +87,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-gradient-to-r from-indigo-500 to-violet-500 px-4 py-3 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(99,102,241,0.3)] transition hover:shadow-[0_8px_30px_rgba(99,102,241,0.5)] disabled:opacity-60"
+            className="sticker-btn w-full bg-tomato px-4 py-3 text-sm font-bold text-ink"
           >
             {busy ? "Signing in…" : "Sign in"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-xs leading-relaxed text-muted">
+        <p className="mt-6 text-center text-xs leading-relaxed text-ink-soft">
           Sessions are server-side and revocable. Students do not need an account —
           all cohort data is public.
         </p>
