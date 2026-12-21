@@ -3,7 +3,7 @@
 > Plain-English guide to every feature in **DOTSET** (*Data Engineering Sprint 1*), built for invigilators, mentors, and weekly review leads.
 >
 > - **Live Website**: [https://dotset-platform.vercel.app/](https://dotset-platform.vercel.app/)
-> - **Full Walkthrough Video**: [`docs/dotset-walkthrough.mp4`](dotset-walkthrough.mp4)
+> - **Full Walkthrough Video**: [`docs/dotset  video.mp4`](dotset%20%20video.mp4)
 > - **Tracked GitHub Repo**: [`StartwithDot/DATA_ENGINEERING_SPRINT-1`](https://github.com/StartwithDot/DATA_ENGINEERING_SPRINT-1)
 
 ---

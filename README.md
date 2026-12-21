@@ -29,7 +29,7 @@ Dotset's engineering cohorts. Initial active cohort: **Data Engineering Sprint 1
 | [`docs/student-mapping-seed.json`](docs/student-mapping-seed.json) | 19-student roster + GitHub username mapping with evidence and confidence levels, plus observed PR statistics |
 | [`docs/HANDOFF.md`](docs/HANDOFF.md) | **Full handoff document** — everything needed to continue in a fresh session: commands, credentials, architecture, rules, gotchas, live data state, deployment workflow |
 | [`docs/INVIGILATOR_GUIDE.md`](docs/INVIGILATOR_GUIDE.md) | **Invigilator & Reviewer Guide** — plain-English explanation of scoring, Option 1 streaks, all 6 invigilator features, filtered PDF export, and 15-min auto-sync |
-| [`docs/dotset-walkthrough.mp4`](docs/dotset-walkthrough.mp4) | **Full-site walkthrough video** demonstrating homepage, leaderboard, student profiles, curriculum, activity, and all 6 admin tabs |
+| [`docs/dotset  video.mp4`](docs/dotset%20%20video.mp4) | **Full-site walkthrough video** demonstrating homepage, leaderboard, student profiles, curriculum, activity, and all 6 admin tabs |
 
 ## Step 2 deliverables
 
