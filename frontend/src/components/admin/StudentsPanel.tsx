@@ -114,10 +114,22 @@ export default function StudentsPanel() {
   const [cutoffSaving, setCutoffSaving] = useState(false);
   const [cutoffMsg, setCutoffMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  // Manual task credit (POST /api/admin/corrections)
+  const [tasks, setTasks] = useState<{ id: number; task_id: string; name: string; week: number }[]>([]);
+  const [creditStudentId, setCreditStudentId] = useState<string>("");
+  const [creditTaskId, setCreditTaskId] = useState<string>("");
+  const [creditReason, setCreditReason] = useState("");
+  const [creditSaving, setCreditSaving] = useState(false);
+  const [creditMsg, setCreditMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
   const load = useCallback(async () => {
     try {
-      const d = await browserFetch<AdminStudentsResponse>("/api/admin/students");
+      const [d, t] = await Promise.all([
+        browserFetch<AdminStudentsResponse>("/api/admin/students"),
+        browserFetch<{ tasks: { id: number; task_id: string; name: string; week: number }[] }>("/api/admin/tasks"),
+      ]);
       setData(d);
+      setTasks(t.tasks);
       setError(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load students");
@@ -301,6 +313,111 @@ export default function StudentsPanel() {
             a curriculum task id in the title or commits. It never changes EXP,
             streaks or deadlines.
           </p>
+        </div>
+      )}
+
+      {/* Manual task credit (audited in manual_task_corrections + audit_logs) */}
+      {data && tasks.length > 0 && (
+        <div className="sticker-card bg-card p-4">
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            Manual task credit
+          </div>
+          <p className="mt-1 text-xs text-muted">
+            Credit a missed curriculum task for any student (recorded in the audit log; does not alter PR EXP).
+          </p>
+          <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-[1fr_1.4fr_1.4fr_auto]">
+            <select
+              aria-label="Select student for manual credit"
+              value={creditStudentId}
+              onChange={(e) => {
+                setCreditStudentId(e.target.value);
+                setCreditMsg(null);
+              }}
+              className="w-full min-w-0 rounded-lg border-2 border-ink bg-card px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500/60"
+            >
+              <option value="">Select student…</option>
+              {data.students.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.roll_no} — {s.full_name}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Select task for manual credit"
+              value={creditTaskId}
+              onChange={(e) => {
+                setCreditTaskId(e.target.value);
+                setCreditMsg(null);
+              }}
+              className="w-full min-w-0 rounded-lg border-2 border-ink bg-card px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500/60"
+            >
+              <option value="">Select task…</option>
+              {tasks.map((t) => (
+                <option key={t.id} value={t.id}>
+                  W{t.week} · {t.task_id} — {t.name}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              aria-label="Reason for manual credit"
+              value={creditReason}
+              onChange={(e) => {
+                setCreditReason(e.target.value);
+                setCreditMsg(null);
+              }}
+              placeholder="Reason (e.g. Completed in earlier PR)"
+              className="w-full min-w-0 rounded-lg border-2 border-ink bg-card px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500/60"
+            />
+            <button
+              type="button"
+              disabled={creditSaving || !creditStudentId || !creditTaskId || !creditReason.trim()}
+              onClick={async () => {
+                if (creditSaving) return;
+                setCreditSaving(true);
+                setCreditMsg(null);
+                try {
+                  await browserFetch<{ ok: boolean }>("/api/admin/corrections", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      student_id: Number(creditStudentId),
+                      task_id: Number(creditTaskId),
+                      action: "add",
+                      reason: creditReason.trim(),
+                    }),
+                  });
+                  const st = data.students.find((x) => x.id === Number(creditStudentId));
+                  const tk = tasks.find((x) => x.id === Number(creditTaskId));
+                  await load();
+                  setCreditReason("");
+                  setCreditTaskId("");
+                  setCreditMsg({
+                    ok: true,
+                    text: `Credited ${tk?.task_id ?? "task"} for ${st?.roll_no ?? "student"}`,
+                  });
+                } catch (err) {
+                  setCreditMsg({
+                    ok: false,
+                    text: err instanceof Error ? err.message : "Failed to credit task",
+                  });
+                } finally {
+                  setCreditSaving(false);
+                }
+              }}
+              className="sticker-btn shrink-0 bg-butter px-4 py-2 text-sm font-bold text-ink disabled:opacity-50"
+            >
+              {creditSaving ? "Crediting…" : "Credit Task"}
+            </button>
+          </div>
+          {creditMsg && (
+            <p
+              className={`mt-2 text-xs ${creditMsg.ok ? "text-emerald-300" : "text-rose-300"}`}
+              role="status"
+            >
+              {creditMsg.text}
+            </p>
+          )}
         </div>
       )}
 
