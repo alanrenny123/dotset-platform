@@ -2,9 +2,9 @@ name: Keep Render Backend Awake
 
 on:
   schedule:
-    # Ping every 10 minutes as a backup to cron-job.org so Render stays awake
-    # for the 15-minute APScheduler GitHub sync.
-    - cron: "*/10 * * * *"
+    # Ping every 5 minutes as a backup to cron-job.org so Render stays awake
+    # even if GitHub Actions experiences 5-8 min scheduling jitter.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
